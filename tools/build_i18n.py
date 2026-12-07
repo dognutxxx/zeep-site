@@ -1,4 +1,4 @@
-"""Embed i18n_strings.T into sleep_pod_dashboard.html (the I18N object). Run from examples/iot_esp32s3."""
+"""Embed i18n_strings.T into sleep_pod_dashboard.html (the I18N object). Run from the repo root."""
 import json
 import re
 import sys

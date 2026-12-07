@@ -3,21 +3,15 @@
 *.db-journal
 *.db-wal
 announcements/
-sleep_pod_live*.mp3
-sleep_pod_wakeup.mp3
-.telegram_update_offset
+*.mp3
 
 # Logs and run scratch
 run/
 *.log
 
-# Firmware images (download from the vendor; see HARDWARE.md)
-*.bin
-!assets/zeep_pod_a.bin
-
-# Secrets
-.env
-
 # Python caches
 __pycache__/
 .pytest_cache/
+
+# Secrets
+.env

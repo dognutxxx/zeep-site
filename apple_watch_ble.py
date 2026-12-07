@@ -6,9 +6,9 @@ using ``bleak``, parses BPM + Sensor Contact + RR-Intervals (for RMSSD HRV),
 and feeds them into ``core.FrozenMAD`` for personalized modelless sleep tracking.
 
 Usage:
-    python examples/iot_esp32s3/apple_watch_ble.py --scan
-    python examples/iot_esp32s3/apple_watch_ble.py
-    python examples/iot_esp32s3/apple_watch_ble.py --simulate
+    python apple_watch_ble.py --scan
+    python apple_watch_ble.py
+    python apple_watch_ble.py --simulate
 """
 
 from __future__ import annotations

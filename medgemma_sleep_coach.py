@@ -18,8 +18,8 @@ Note: MedGemma 2 outputs are informational/assistive for wellness & engineering
 tuning only, not autonomous medical diagnosis (Google HAI-DEF terms).
 
 Usage:
-    python examples/iot_esp32s3/medgemma_sleep_coach.py
-    python examples/iot_esp32s3/medgemma_sleep_coach.py --model medgemma2:e4b
+    python medgemma_sleep_coach.py
+    python medgemma_sleep_coach.py --model medgemma2:e4b
 """
 
 from __future__ import annotations
