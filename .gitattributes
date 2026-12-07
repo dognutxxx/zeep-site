@@ -1,0 +1,3 @@
+# Keep every file byte-for-byte as committed. Line endings are mixed on purpose (see AGENTS.md), and a
+# machine with core.autocrlf=true would otherwise rewrite them on checkout.
+* -text
