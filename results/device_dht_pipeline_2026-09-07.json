@@ -1,0 +1,102 @@
+{
+  "evidence": "ESP32-S3 live DHT11 pipeline via USB state frames",
+  "scope": "DHT measure + Lab.step + raw-threshold control; excludes USB request, Wi-Fi/UI and energy",
+  "samples": [
+    {
+      "sample": 1,
+      "temperature_c": 28.0,
+      "humidity_percent": 52.0,
+      "sensor_read_us": 272020,
+      "inference_us": 1832,
+      "pipeline_us": 273999
+    },
+    {
+      "sample": 2,
+      "temperature_c": 28.0,
+      "humidity_percent": 52.0,
+      "sensor_read_us": 272027,
+      "inference_us": 2533,
+      "pipeline_us": 274709
+    },
+    {
+      "sample": 3,
+      "temperature_c": 28.0,
+      "humidity_percent": 52.0,
+      "sensor_read_us": 272016,
+      "inference_us": 2206,
+      "pipeline_us": 274366
+    },
+    {
+      "sample": 4,
+      "temperature_c": 28.0,
+      "humidity_percent": 52.0,
+      "sensor_read_us": 272033,
+      "inference_us": 7553,
+      "pipeline_us": 279731
+    },
+    {
+      "sample": 5,
+      "temperature_c": 28.0,
+      "humidity_percent": 52.0,
+      "sensor_read_us": 272020,
+      "inference_us": 2561,
+      "pipeline_us": 274727
+    },
+    {
+      "sample": 6,
+      "temperature_c": 28.0,
+      "humidity_percent": 52.0,
+      "sensor_read_us": 272020,
+      "inference_us": 2268,
+      "pipeline_us": 274433
+    },
+    {
+      "sample": 7,
+      "temperature_c": 28.0,
+      "humidity_percent": 52.0,
+      "sensor_read_us": 272043,
+      "inference_us": 2269,
+      "pipeline_us": 274460
+    },
+    {
+      "sample": 8,
+      "temperature_c": 28.0,
+      "humidity_percent": 52.0,
+      "sensor_read_us": 272041,
+      "inference_us": 2275,
+      "pipeline_us": 274467
+    },
+    {
+      "sample": 9,
+      "temperature_c": 28.0,
+      "humidity_percent": 52.0,
+      "sensor_read_us": 272020,
+      "inference_us": 2425,
+      "pipeline_us": 274600
+    },
+    {
+      "sample": 10,
+      "temperature_c": 28.0,
+      "humidity_percent": 51.0,
+      "sensor_read_us": 272048,
+      "inference_us": 2664,
+      "pipeline_us": 274863
+    }
+  ],
+  "sensor_read": {
+    "p50_us": 272020,
+    "p95_us": 272048,
+    "p99_us": 272048
+  },
+  "inference": {
+    "p50_us": 2275,
+    "p95_us": 7553,
+    "p99_us": 7553
+  },
+  "pipeline": {
+    "p50_us": 274467,
+    "p95_us": 279731,
+    "p99_us": 279731
+  },
+  "energy": "not_measured_no_external_power_meter"
+}

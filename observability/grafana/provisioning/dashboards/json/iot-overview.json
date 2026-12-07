@@ -1,0 +1,94 @@
+{
+  "uid": "modelless-iot",
+  "title": "ESP32-S3 · Modelless Lab",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 3,
+  "refresh": "5s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Latest temperature",
+      "description": "Latest DHT11 observation, refreshed at the board's two-second cadence.",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 5 },
+      "fieldConfig": { "defaults": { "unit": "celsius", "decimals": 1 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value" },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"iot_live\" and r._field == \"temperature_c\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 1)" }]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Latest humidity",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 5 },
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 0 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value" },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"iot_live\" and r._field == \"humidity_percent\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 1)" }]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Safety level",
+      "description": "0 = off, 1 = fan stage 1, 2 = both fans. Raw safety policy remains authoritative.",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 5 },
+      "fieldConfig": { "defaults": { "decimals": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 2 }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value" },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"iot_live\" and r._field == \"safety_level\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 1)" }]
+    },
+    {
+      "id": 4, "type": "stat", "title": "Sensor quality",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 5 },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value" },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"iot_live\" and r._field == \"quality\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 1)" }]
+    },
+    {
+      "id": 5, "type": "stat", "title": "Semantic state",
+      "description": "Latent inference is advisory; it never overrides the raw ventilation policy.",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 5 },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value" },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"iot_live\" and r._field == \"latent_label\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 1)" }]
+    },
+    {
+      "id": 6, "type": "stat", "title": "Fan feedback",
+      "description": "Electrical/thermal evidence, not proof of mechanical fan rotation without an added tachometer, current, or airflow sensor.",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 5 },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value" },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"iot_live\" and r._field == \"fan_feedback_status\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 1)" }]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Environment: temperature and humidity",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 0, "y": 5, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"iot_live\" and (r._field == \"temperature_c\" or r._field == \"humidity_percent\"))" }]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Anomaly score and safety level",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 12, "y": 5, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 3 }] } }, "overrides": [] },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"iot_live\" and (r._field == \"anomaly_score\" or r._field == \"safety_level\"))" }]
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Selective telemetry: samples, messages, and reconstruction error",
+      "description": "Shows the EventGate's logical message count; it is not an energy measurement.",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 0, "y": 13, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"iot_reading\" and (r._field == \"samples\" or r._field == \"logical_messages\" or r._field == \"max_error\"))" }]
+    },
+    {
+      "id": 10, "type": "table", "title": "Recent decision and delivery evidence",
+      "description": "Why a message was sent, its payload tier, safety/quality state, and fan evidence. Latest 20 events.",
+      "datasource": { "type": "influxdb", "uid": "modelless-influxdb" },
+      "gridPos": { "x": 12, "y": 13, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true },
+      "targets": [{ "refId": "A", "query": "from(bucket: \"iot\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"iot_reading\" and (r._field == \"temperature_c\" or r._field == \"humidity_percent\" or r._field == \"alarm\" or r._field == \"safety_level\" or r._field == \"quality\" or r._field == \"latent_label\" or r._field == \"logical_reason\" or r._field == \"telemetry_tier\" or r._field == \"fan_feedback_status\")) |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\") |> sort(columns: [\"_time\"], desc: true) |> limit(n: 20)" }]
+    }
+  ]
+}

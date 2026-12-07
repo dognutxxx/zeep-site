@@ -1,0 +1,4 @@
+.env
+influxdb-data/
+grafana-data/
+influxdb-config/

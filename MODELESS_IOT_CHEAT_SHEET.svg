@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">Modelless IoT Cheat Sheet</title>
+  <desc id="desc">One-page Thai cheat sheet explaining the Modeless-first IoT architecture: Mobile App, JWT, PostgreSQL, ESP32-S3 16D real-time decision core, safety guard, and asynchronous local AR explanation.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="1" stop-color="#15243a"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#204f76"/><stop offset="1" stop-color="#16334f"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#155846"/><stop offset="1" stop-color="#123b35"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#553477"/><stop offset="1" stop-color="#302044"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#000" flood-opacity=".28"/>
+    </filter>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#74d9ff"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#68e6b7"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#d59cff"/>
+    </marker>
+    <style>
+      .t { font-family: "Segoe UI", "Noto Sans Thai", Arial, sans-serif; fill: #edf5ff; }
+      .muted { fill: #a9bdd3; }
+      .title { font-size: 45px; font-weight: 750; }
+      .subtitle { font-size: 23px; }
+      .h { font-size: 28px; font-weight: 700; }
+      .body { font-size: 22px; }
+      .small { font-size: 18px; }
+      .tiny { font-size: 16px; }
+      .card { stroke: #38536e; stroke-width: 2; rx: 22; filter: url(#shadow); }
+      .line { stroke: #3d5b76; stroke-width: 1; }
+      .flow { fill: none; stroke: #74d9ff; stroke-width: 4; marker-end: url(#arrowBlue); }
+      .safe { fill: none; stroke: #68e6b7; stroke-width: 4; marker-end: url(#arrowGreen); }
+      .async { fill: none; stroke: #d59cff; stroke-width: 4; stroke-dasharray: 12 10; marker-end: url(#arrowPurple); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+
+  <text x="70" y="75" class="t title">MODELESS IoT — CHEAT SHEET</text>
+  <text x="72" y="112" class="t subtitle muted">ตัดสินใจเร็วบนอุปกรณ์ • อธิบายด้วย AI เมื่อจำเป็น • ควบคุมอย่างปลอดภัย</text>
+  <rect x="1260" y="52" width="265" height="48" rx="18" fill="#164b43" stroke="#68e6b7" stroke-width="2"/>
+  <text x="1392" y="83" text-anchor="middle" class="t body" fill="#68e6b7">MODELLESS-FIRST</text>
+
+  <!-- Main flow -->
+  <rect x="55" y="150" width="1490" height="345" rx="30" fill="#0b1727" stroke="#38536e" stroke-width="2"/>
+  <text x="85" y="190" class="t h">1) Real-time decision flow</text>
+  <text x="85" y="219" class="t small muted">เส้นทึบ = เส้นทางที่ต้องตอบสนองทันที</text>
+
+  <rect x="85" y="265" width="250" height="160" class="card" fill="url(#blue)"/>
+  <text x="110" y="305" class="t h">Mobile App</text>
+  <text x="110" y="342" class="t body">Login / ดูสถานะ</text>
+  <text x="110" y="376" class="t body">JWT + สิทธิ์ผู้ใช้</text>
+  <text x="110" y="409" class="t small muted">Viewer / Operator / Admin</text>
+
+  <rect x="405" y="265" width="250" height="160" class="card" fill="#26395d"/>
+  <text x="430" y="305" class="t h">Auth + IoT API</text>
+  <text x="430" y="342" class="t body">Verify JWT</text>
+  <text x="430" y="376" class="t body">RBAC + Topic Guard</text>
+  <text x="430" y="409" class="t small muted">อนุญาตเฉพาะ action ที่กำหนด</text>
+
+  <rect x="725" y="265" width="310" height="160" class="card" fill="url(#green)"/>
+  <text x="750" y="305" class="t h">ESP32-S3</text>
+  <text x="750" y="342" class="t body">Modeless Query → 16D</text>
+  <text x="750" y="376" class="t body">เทียบ Prototype ที่ใกล้สุด</text>
+  <text x="750" y="409" class="t small" fill="#68e6b7">HOT / HUMID / COMFORTABLE</text>
+
+  <rect x="1105" y="265" width="350" height="160" class="card" fill="#174b45"/>
+  <text x="1130" y="305" class="t h">Safety Guard → Actuator</text>
+  <text x="1130" y="342" class="t body">ตรวจ raw threshold</text>
+  <text x="1130" y="376" class="t body">Fan / Relay ตัดสินใจในเครื่อง</text>
+  <text x="1130" y="409" class="t small" fill="#68e6b7">AR ห้ามสั่ง hardware โดยตรง</text>
+
+  <path d="M335 345 L405 345" class="flow"/>
+  <path d="M655 345 L725 345" class="flow"/>
+  <path d="M1035 345 L1105 345" class="safe"/>
+  <text x="347" y="327" class="t tiny muted">HTTPS</text>
+  <text x="667" y="327" class="t tiny muted">authorized</text>
+  <text x="1044" y="327" class="t tiny muted">local / deterministic</text>
+
+  <!-- Explanation flow -->
+  <rect x="55" y="535" width="1490" height="220" rx="30" fill="#0b1727" stroke="#38536e" stroke-width="2"/>
+  <text x="85" y="575" class="t h">2) Explanation flow — ไม่บล็อก safety path</text>
+  <text x="85" y="605" class="t small muted">เส้นประ = ทำงานแบบ asynchronous หลัง Modeless ตัดสินใจแล้ว</text>
+
+  <rect x="105" y="640" width="325" height="75" class="card" fill="#17364d"/>
+  <text x="135" y="686" class="t body">Modeless state แบบ structured</text>
+  <text x="135" y="709" class="t tiny muted">label • action • confidence • 16D</text>
+
+  <rect x="555" y="640" width="430" height="75" class="card" fill="url(#purple)"/>
+  <text x="585" y="686" class="t body">Local AR บน RTX 5060 Ti</text>
+  <text x="585" y="709" class="t tiny muted">อธิบาย / รายงาน / ตอบคำถาม</text>
+
+  <rect x="1110" y="640" width="340" height="75" class="card" fill="#26324a"/>
+  <text x="1140" y="686" class="t body">User-friendly response</text>
+  <text x="1140" y="709" class="t tiny muted">ภาษาไทย • เหตุผล • แนวโน้ม</text>
+
+  <path d="M430 677 L555 677" class="async"/>
+  <path d="M985 677 L1110 677" class="async"/>
+
+  <!-- Database and identity -->
+  <rect x="55" y="795" width="720" height="275" class="card" fill="#15283d"/>
+  <text x="85" y="840" class="t h">3) Identity &amp; data</text>
+  <line x1="85" y1="860" x2="745" y2="860" class="line"/>
+  <text x="90" y="903" class="t body">PostgreSQL เก็บ:</text>
+  <text x="115" y="939" class="t body">• users / password hash (Argon2id)</text>
+  <text x="115" y="974" class="t body">• roles / permissions / device ownership</text>
+  <text x="115" y="1009" class="t body">• refresh token hash / audit logs</text>
+  <rect x="90" y="1027" width="555" height="29" rx="12" fill="#203e58"/>
+  <text x="367" y="1048" text-anchor="middle" class="t small">User JWT ≠ Device Credential</text>
+
+  <rect x="825" y="795" width="720" height="275" class="card" fill="#17293d"/>
+  <text x="855" y="840" class="t h">4) Four rules to remember</text>
+  <line x1="855" y1="860" x2="1515" y2="860" class="line"/>
+  <text x="860" y="902" class="t body" fill="#68e6b7">① Modeless ตัดสินใจ real-time</text>
+  <text x="860" y="941" class="t body" fill="#68e6b7">② Guard อยู่หน้า actuator เสมอ</text>
+  <text x="860" y="980" class="t body" fill="#d59cff">③ AR อธิบาย ไม่ใช่ safety authority</text>
+  <text x="860" y="1019" class="t body" fill="#74d9ff">④ Low confidence / state change ค่อยเรียก AR</text>
+
+  <!-- Meeting summary -->
+  <rect x="55" y="1110" width="1490" height="58" rx="20" fill="#143c39" stroke="#68e6b7" stroke-width="2"/>
+  <text x="800" y="1148" text-anchor="middle" class="t body" fill="#e8fff8">ประโยคสรุป: Modeless เป็น decision core ที่เร็วและ deterministic — AR เป็น explanation layer ที่เรียกใช้เมื่อจำเป็น</text>
+</svg>

@@ -1,0 +1,69 @@
+{
+  "runtime": "CPython host",
+  "energy": "not_measured",
+  "scope": "engineering fixtures and boundedness; not field accuracy or MCU latency",
+  "rejection_fixture": [
+    {
+      "mode": "float",
+      "known_correct": 200,
+      "known_count": 200,
+      "cold_dry_unknown_rejected": 200,
+      "unknown_count": 200
+    },
+    {
+      "mode": "int8",
+      "known_correct": 200,
+      "known_count": 200,
+      "cold_dry_unknown_rejected": 200,
+      "unknown_count": 200
+    }
+  ],
+  "decision_buffer_ab": [
+    {
+      "reuse": false,
+      "timing": {
+        "n": 3000,
+        "median_us": 20.0,
+        "p99_us": 41.1,
+        "max_us": 82.6
+      },
+      "digest": "0f13a9ad26626bcd8f1df4e22516729d44f96c2f58fec9cc55a81fee01f6456d"
+    },
+    {
+      "reuse": true,
+      "timing": {
+        "n": 3000,
+        "median_us": 19.0,
+        "p99_us": 33.6,
+        "max_us": 92.3
+      },
+      "digest": "0f13a9ad26626bcd8f1df4e22516729d44f96c2f58fec9cc55a81fee01f6456d"
+    }
+  ],
+  "decision_buffer_equivalent": true,
+  "lab_step": {
+    "n": 3000,
+    "median_us": 43.3,
+    "p99_us": 68.7,
+    "max_us": 416.9
+  },
+  "bounded_state": {
+    "history_rows": 120,
+    "retained_events": 16,
+    "retained_heap_growth_bytes": 28,
+    "traced_peak_bytes": 17044,
+    "samples": 9000,
+    "max_sampled_reconstruction_error": 0.00039999999999995595,
+    "logical_events": 450
+  },
+  "source_sha256": {
+    "core.py": "21ad9a42e9aa01a8b58e1793989b307cd71518c81b0370896b657f7b98148d0b",
+    "lab.py": "7d51936c06018a3b579a57186a99e0c7b448bc9284e5c5c003b90e8f0c66063a",
+    "main.py": "70ead4f1a9f1f14f81c8dcc8fee6c61710b1ed38cf99be706f54e8c2dbe754f6",
+    "latent_engine.py": "2dad44d0bbb1da8e3a2e51b1e605dc5dcc50109e9b5bdf8b0b5f7fef42011d15",
+    "latent_snapshot.py": "fa0c0474c1906fcbaae02f9414be81cbe1e958900cba26c4b2d63ae6285f6dcb",
+    "runtime_policy.py": "fa98ec7dc2b0e1135fb927a9c478fa2a50076129976d8e4b83b0c95afa7d7b33",
+    "event_delivery.py": "e8d857b7a01aa8c53646afbb6391fcb2074134722c2bbb54878ae5cbd06b2467",
+    "reliability_benchmark.py": "f50d3e0dfc698dee84e6942bb17680d920f6f2e24d118afd7f22e146856f6572"
+  }
+}

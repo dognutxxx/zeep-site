@@ -1,0 +1,959 @@
+{
+ "truth": "generating POD_PROFILE; agreement under synthetic noise, not field accuracy",
+ "noise_sigma": {
+  "demo": {
+   "bpm": 1.2,
+   "spo2": 0.0,
+   "resp": 0.0,
+   "snore": 0.7,
+   "temp_c": 0.06,
+   "humidity_rh": 0.0,
+   "co2_ppm": 7,
+   "light_rel": 0.0
+  },
+  "mild": {
+   "bpm": 3.0,
+   "spo2": 0.5,
+   "resp": 1.0,
+   "snore": 2.0,
+   "temp_c": 0.3,
+   "humidity_rh": 2.0,
+   "co2_ppm": 40,
+   "light_rel": 0.2
+  },
+  "real": {
+   "bpm": 6.0,
+   "spo2": 1.0,
+   "resp": 2.0,
+   "snore": 4.0,
+   "temp_c": 0.7,
+   "humidity_rh": 4.0,
+   "co2_ppm": 100,
+   "light_rel": 0.5
+  },
+  "wide": {
+   "bpm": 9.0,
+   "spo2": 1.5,
+   "resp": 3.0,
+   "snore": 6.0,
+   "temp_c": 1.0,
+   "humidity_rh": 6.0,
+   "co2_ppm": 150,
+   "light_rel": 0.8
+  }
+ },
+ "single_shot": {
+  "demo": {
+   "latent": {
+    "n": 2800,
+    "accuracy": 1.0,
+    "ci95": [
+     0.9986,
+     1.0
+    ],
+    "nearest_accuracy": 1.0,
+    "abstain_rate": 0.0,
+    "wrong_confident_rate": 0.0,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "light_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "zero_g_onset": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "co2_stuffy": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": []
+   },
+   "raw_nearest_baseline": {
+    "n": 2800,
+    "accuracy": 1.0,
+    "ci95": [
+     0.9986,
+     1.0
+    ],
+    "nearest_accuracy": 1.0,
+    "abstain_rate": 0.0,
+    "wrong_confident_rate": 0.0,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "light_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "zero_g_onset": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "co2_stuffy": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": []
+   }
+  },
+  "mild": {
+   "latent": {
+    "n": 2800,
+    "accuracy": 0.9964,
+    "ci95": [
+     0.9934,
+     0.9981
+    ],
+    "nearest_accuracy": 0.9986,
+    "abstain_rate": 0.0032,
+    "wrong_confident_rate": 0.0004,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 0.99,
+      "abstain": 0.01
+     },
+     "light_sleep": {
+      "acc": 0.985,
+      "abstain": 0.013
+     },
+     "zero_g_onset": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "co2_stuffy": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": [
+     [
+      5,
+      "light_sleep->ambiguous"
+     ],
+     [
+      4,
+      "deep_sleep->ambiguous"
+     ],
+     [
+      1,
+      "light_sleep->deep_sleep"
+     ]
+    ]
+   },
+   "raw_nearest_baseline": {
+    "n": 2800,
+    "accuracy": 0.9986,
+    "ci95": [
+     0.9963,
+     0.9994
+    ],
+    "nearest_accuracy": 0.9986,
+    "abstain_rate": 0.0,
+    "wrong_confident_rate": 0.0014,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 0.993,
+      "abstain": 0.0
+     },
+     "light_sleep": {
+      "acc": 0.998,
+      "abstain": 0.0
+     },
+     "zero_g_onset": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "co2_stuffy": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": [
+     [
+      3,
+      "deep_sleep->light_sleep"
+     ],
+     [
+      1,
+      "light_sleep->deep_sleep"
+     ]
+    ]
+   }
+  },
+  "real": {
+   "latent": {
+    "n": 2800,
+    "accuracy": 0.9336,
+    "ci95": [
+     0.9237,
+     0.9422
+    ],
+    "nearest_accuracy": 0.9532,
+    "abstain_rate": 0.0271,
+    "wrong_confident_rate": 0.0393,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 0.863,
+      "abstain": 0.058
+     },
+     "light_sleep": {
+      "acc": 0.835,
+      "abstain": 0.052
+     },
+     "zero_g_onset": {
+      "acc": 0.945,
+      "abstain": 0.018
+     },
+     "co2_stuffy": {
+      "acc": 0.938,
+      "abstain": 0.025
+     },
+     "snore_distress": {
+      "acc": 0.965,
+      "abstain": 0.035
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 0.99,
+      "abstain": 0.003
+     }
+    },
+    "top_errors": [
+     [
+      39,
+      "light_sleep->deep_sleep"
+     ],
+     [
+      32,
+      "deep_sleep->light_sleep"
+     ],
+     [
+      22,
+      "deep_sleep->ambiguous"
+     ],
+     [
+      21,
+      "light_sleep->ambiguous"
+     ],
+     [
+      15,
+      "co2_stuffy->zero_g_onset"
+     ],
+     [
+      14,
+      "snore_distress->unknown"
+     ]
+    ]
+   },
+   "raw_nearest_baseline": {
+    "n": 2800,
+    "accuracy": 0.955,
+    "ci95": [
+     0.9467,
+     0.9621
+    ],
+    "nearest_accuracy": 0.955,
+    "abstain_rate": 0.0,
+    "wrong_confident_rate": 0.045,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 0.897,
+      "abstain": 0.0
+     },
+     "light_sleep": {
+      "acc": 0.858,
+      "abstain": 0.0
+     },
+     "zero_g_onset": {
+      "acc": 0.96,
+      "abstain": 0.0
+     },
+     "co2_stuffy": {
+      "acc": 0.98,
+      "abstain": 0.0
+     },
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 0.99,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": [
+     [
+      47,
+      "light_sleep->deep_sleep"
+     ],
+     [
+      41,
+      "deep_sleep->light_sleep"
+     ],
+     [
+      10,
+      "light_sleep->zero_g_onset"
+     ],
+     [
+      8,
+      "zero_g_onset->insomnia_awake"
+     ],
+     [
+      8,
+      "co2_stuffy->zero_g_onset"
+     ],
+     [
+      5,
+      "zero_g_onset->co2_stuffy"
+     ]
+    ]
+   }
+  },
+  "wide": {
+   "latent": {
+    "n": 2800,
+    "accuracy": 0.7321,
+    "ci95": [
+     0.7154,
+     0.7482
+    ],
+    "nearest_accuracy": 0.8882,
+    "abstain_rate": 0.1889,
+    "wrong_confident_rate": 0.0789,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 0.733,
+      "abstain": 0.138
+     },
+     "light_sleep": {
+      "acc": 0.675,
+      "abstain": 0.152
+     },
+     "zero_g_onset": {
+      "acc": 0.69,
+      "abstain": 0.168
+     },
+     "co2_stuffy": {
+      "acc": 0.69,
+      "abstain": 0.258
+     },
+     "snore_distress": {
+      "acc": 0.662,
+      "abstain": 0.338
+     },
+     "boarding_wake": {
+      "acc": 0.86,
+      "abstain": 0.14
+     },
+     "insomnia_awake": {
+      "acc": 0.815,
+      "abstain": 0.13
+     }
+    },
+    "top_errors": [
+     [
+      135,
+      "snore_distress->unknown"
+     ],
+     [
+      97,
+      "co2_stuffy->unknown"
+     ],
+     [
+      56,
+      "boarding_wake->unknown"
+     ],
+     [
+      52,
+      "light_sleep->deep_sleep"
+     ],
+     [
+      52,
+      "deep_sleep->light_sleep"
+     ],
+     [
+      51,
+      "insomnia_awake->unknown"
+     ]
+    ]
+   },
+   "raw_nearest_baseline": {
+    "n": 2800,
+    "accuracy": 0.8957,
+    "ci95": [
+     0.8838,
+     0.9065
+    ],
+    "nearest_accuracy": 0.8957,
+    "abstain_rate": 0.0,
+    "wrong_confident_rate": 0.1043,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 0.818,
+      "abstain": 0.0
+     },
+     "light_sleep": {
+      "acc": 0.772,
+      "abstain": 0.0
+     },
+     "zero_g_onset": {
+      "acc": 0.797,
+      "abstain": 0.0
+     },
+     "co2_stuffy": {
+      "acc": 0.958,
+      "abstain": 0.0
+     },
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 0.925,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": [
+     [
+      71,
+      "deep_sleep->light_sleep"
+     ],
+     [
+      69,
+      "light_sleep->deep_sleep"
+     ],
+     [
+      31,
+      "zero_g_onset->co2_stuffy"
+     ],
+     [
+      26,
+      "zero_g_onset->insomnia_awake"
+     ],
+     [
+      26,
+      "insomnia_awake->zero_g_onset"
+     ],
+     [
+      21,
+      "light_sleep->zero_g_onset"
+     ]
+    ]
+   }
+  }
+ },
+ "stream": {
+  "demo": {
+   "all_ticks": {
+    "n": 174655,
+    "accuracy": 0.9734,
+    "ci95": [
+     0.9726,
+     0.9741
+    ],
+    "nearest_accuracy": 0.9765,
+    "abstain_rate": 0.0066,
+    "wrong_confident_rate": 0.02,
+    "per_class": {
+     "co2_stuffy": {
+      "acc": 0.977,
+      "abstain": 0.004
+     },
+     "insomnia_awake": {
+      "acc": 0.973,
+      "abstain": 0.005
+     },
+     "deep_sleep": {
+      "acc": 0.959,
+      "abstain": 0.01
+     },
+     "snore_distress": {
+      "acc": 0.965,
+      "abstain": 0.017
+     },
+     "light_sleep": {
+      "acc": 0.978,
+      "abstain": 0.004
+     },
+     "boarding_wake": {
+      "acc": 0.981,
+      "abstain": 0.004
+     },
+     "zero_g_onset": {
+      "acc": 0.977,
+      "abstain": 0.005
+     }
+    },
+    "top_errors": [
+     [
+      367,
+      "deep_sleep->light_sleep"
+     ],
+     [
+      361,
+      "snore_distress->unknown"
+     ],
+     [
+      244,
+      "co2_stuffy->zero_g_onset"
+     ],
+     [
+      192,
+      "deep_sleep->ambiguous"
+     ],
+     [
+      172,
+      "insomnia_awake->zero_g_onset"
+     ],
+     [
+      144,
+      "zero_g_onset->light_sleep"
+     ]
+    ]
+   },
+   "settled_ticks": {
+    "n": 153055,
+    "accuracy": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "nearest_accuracy": 1.0,
+    "abstain_rate": 0.0,
+    "wrong_confident_rate": 0.0,
+    "per_class": {
+     "co2_stuffy": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "deep_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "light_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "zero_g_onset": {
+      "acc": 1.0,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": []
+   }
+  },
+  "mild": {
+   "all_ticks": {
+    "n": 180181,
+    "accuracy": 0.9729,
+    "ci95": [
+     0.9722,
+     0.9737
+    ],
+    "nearest_accuracy": 0.9763,
+    "abstain_rate": 0.0075,
+    "wrong_confident_rate": 0.0196,
+    "per_class": {
+     "snore_distress": {
+      "acc": 0.973,
+      "abstain": 0.013
+     },
+     "boarding_wake": {
+      "acc": 0.981,
+      "abstain": 0.005
+     },
+     "zero_g_onset": {
+      "acc": 0.975,
+      "abstain": 0.006
+     },
+     "co2_stuffy": {
+      "acc": 0.973,
+      "abstain": 0.004
+     },
+     "deep_sleep": {
+      "acc": 0.964,
+      "abstain": 0.009
+     },
+     "insomnia_awake": {
+      "acc": 0.972,
+      "abstain": 0.006
+     },
+     "light_sleep": {
+      "acc": 0.973,
+      "abstain": 0.007
+     }
+    },
+    "top_errors": [
+     [
+      443,
+      "snore_distress->unknown"
+     ],
+     [
+      342,
+      "deep_sleep->light_sleep"
+     ],
+     [
+      309,
+      "co2_stuffy->zero_g_onset"
+     ],
+     [
+      149,
+      "deep_sleep->ambiguous"
+     ],
+     [
+      148,
+      "boarding_wake->zero_g_onset"
+     ],
+     [
+      139,
+      "insomnia_awake->light_sleep"
+     ]
+    ]
+   },
+   "settled_ticks": {
+    "n": 158581,
+    "accuracy": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "nearest_accuracy": 1.0,
+    "abstain_rate": 0.0,
+    "wrong_confident_rate": 0.0,
+    "per_class": {
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "zero_g_onset": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "co2_stuffy": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "deep_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "light_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": []
+   }
+  },
+  "real": {
+   "all_ticks": {
+    "n": 181032,
+    "accuracy": 0.9747,
+    "ci95": [
+     0.9739,
+     0.9754
+    ],
+    "nearest_accuracy": 0.9775,
+    "abstain_rate": 0.0068,
+    "wrong_confident_rate": 0.0185,
+    "per_class": {
+     "snore_distress": {
+      "acc": 0.977,
+      "abstain": 0.012
+     },
+     "zero_g_onset": {
+      "acc": 0.969,
+      "abstain": 0.007
+     },
+     "insomnia_awake": {
+      "acc": 0.979,
+      "abstain": 0.004
+     },
+     "boarding_wake": {
+      "acc": 0.975,
+      "abstain": 0.007
+     },
+     "co2_stuffy": {
+      "acc": 0.973,
+      "abstain": 0.004
+     },
+     "deep_sleep": {
+      "acc": 0.967,
+      "abstain": 0.009
+     },
+     "light_sleep": {
+      "acc": 0.981,
+      "abstain": 0.004
+     }
+    },
+    "top_errors": [
+     [
+      371,
+      "deep_sleep->light_sleep"
+     ],
+     [
+      295,
+      "snore_distress->unknown"
+     ],
+     [
+      198,
+      "deep_sleep->ambiguous"
+     ],
+     [
+      178,
+      "co2_stuffy->zero_g_onset"
+     ],
+     [
+      166,
+      "boarding_wake->unknown"
+     ],
+     [
+      163,
+      "light_sleep->zero_g_onset"
+     ]
+    ]
+   },
+   "settled_ticks": {
+    "n": 159432,
+    "accuracy": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "nearest_accuracy": 1.0,
+    "abstain_rate": 0.0,
+    "wrong_confident_rate": 0.0,
+    "per_class": {
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "zero_g_onset": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "co2_stuffy": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "deep_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "light_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": []
+   }
+  },
+  "wide": {
+   "all_ticks": {
+    "n": 178811,
+    "accuracy": 0.9717,
+    "ci95": [
+     0.9709,
+     0.9724
+    ],
+    "nearest_accuracy": 0.975,
+    "abstain_rate": 0.0078,
+    "wrong_confident_rate": 0.0206,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 0.962,
+      "abstain": 0.01
+     },
+     "insomnia_awake": {
+      "acc": 0.976,
+      "abstain": 0.005
+     },
+     "boarding_wake": {
+      "acc": 0.976,
+      "abstain": 0.006
+     },
+     "co2_stuffy": {
+      "acc": 0.97,
+      "abstain": 0.006
+     },
+     "snore_distress": {
+      "acc": 0.969,
+      "abstain": 0.015
+     },
+     "light_sleep": {
+      "acc": 0.98,
+      "abstain": 0.006
+     },
+     "zero_g_onset": {
+      "acc": 0.975,
+      "abstain": 0.005
+     }
+    },
+    "top_errors": [
+     [
+      528,
+      "deep_sleep->light_sleep"
+     ],
+     [
+      392,
+      "snore_distress->unknown"
+     ],
+     [
+      268,
+      "deep_sleep->ambiguous"
+     ],
+     [
+      224,
+      "co2_stuffy->zero_g_onset"
+     ],
+     [
+      178,
+      "insomnia_awake->boarding_wake"
+     ],
+     [
+      151,
+      "deep_sleep->boarding_wake"
+     ]
+    ]
+   },
+   "settled_ticks": {
+    "n": 157211,
+    "accuracy": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "nearest_accuracy": 1.0,
+    "abstain_rate": 0.0,
+    "wrong_confident_rate": 0.0,
+    "per_class": {
+     "deep_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "insomnia_awake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "boarding_wake": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "co2_stuffy": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "snore_distress": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "light_sleep": {
+      "acc": 1.0,
+      "abstain": 0.0
+     },
+     "zero_g_onset": {
+      "acc": 1.0,
+      "abstain": 0.0
+     }
+    },
+    "top_errors": []
+   }
+  }
+ }
+}

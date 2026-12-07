@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Modelless IoT System Design — Mobile App, JWT, ESP32-S3 and Local AR</title>
+  <desc id="desc">System architecture diagram showing a mobile app authenticating with PostgreSQL-backed JWT services, calling an IoT API and local bridge, while an ESP32-S3 runs a real-time 16-dimensional Modeless Engine and a local AR model provides asynchronous explanations.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="1" stop-color="#101d31"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123e55"/>
+      <stop offset="1" stop-color="#0d283c"/>
+    </linearGradient>
+    <linearGradient id="auth" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#25365b"/>
+      <stop offset="1" stop-color="#172342"/>
+    </linearGradient>
+    <linearGradient id="ar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4b2d62"/>
+      <stop offset="1" stop-color="#291b43"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#6ed8ff"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#63e6be"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#d39bff"/>
+    </marker>
+    <style>
+      .text { font-family: "Segoe UI", "Noto Sans Thai", Arial, sans-serif; fill: #e8f1fb; }
+      .muted { fill: #a9bad0; }
+      .tiny { font-size: 15px; letter-spacing: .2px; }
+      .small { font-size: 18px; }
+      .body { font-size: 21px; }
+      .title { font-size: 38px; font-weight: 700; }
+      .subtitle { font-size: 21px; }
+      .card { stroke: #2c4057; stroke-width: 2; rx: 22; filter: url(#shadow); }
+      .card-title { font-size: 25px; font-weight: 700; }
+      .pill { rx: 14; }
+      .flow { fill: none; stroke-width: 4; marker-end: url(#arrowBlue); }
+      .flow-green { fill: none; stroke: #63e6be; stroke-width: 4; marker-end: url(#arrowGreen); }
+      .flow-purple { fill: none; stroke: #d39bff; stroke-width: 4; stroke-dasharray: 12 10; marker-end: url(#arrowPurple); }
+      .divider { stroke: #36506c; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+
+  <text x="70" y="72" class="text title">Modelless IoT System Design</text>
+  <text x="72" y="109" class="text subtitle muted">Mobile App + PostgreSQL/JWT + ESP32-S3 16D Real-time Decision Core + Local AR Explanation</text>
+  <rect x="1260" y="48" width="270" height="42" class="pill" fill="#103e3c" stroke="#63e6be" stroke-width="1"/>
+  <text x="1395" y="76" text-anchor="middle" class="text small" fill="#63e6be">บริษัทเป็นเจ้าของระบบ</text>
+
+  <!-- Security boundary -->
+  <rect x="48" y="145" width="1504" height="510" rx="30" fill="none" stroke="#40617e" stroke-width="2" stroke-dasharray="10 12"/>
+  <text x="76" y="174" class="text tiny muted">SECURE APPLICATION / DEVICE PLANE</text>
+
+  <!-- Mobile app -->
+  <rect x="78" y="225" width="290" height="310" class="card" fill="#142b42"/>
+  <circle cx="118" cy="270" r="18" fill="#6ed8ff"/>
+  <rect x="111" y="258" width="14" height="24" rx="3" fill="#07111f"/>
+  <text x="153" y="278" class="text card-title">Mobile App</text>
+  <text x="103" y="330" class="text body">• Register / Login</text>
+  <text x="103" y="366" class="text body">• ดูสถานะเซนเซอร์</text>
+  <text x="103" y="402" class="text body">• ดูกราฟ Latent 16D</text>
+  <text x="103" y="438" class="text body">• ขอคำอธิบายจาก AR</text>
+  <text x="103" y="474" class="text body">• สั่งงานตามสิทธิ์</text>
+  <rect x="103" y="494" width="180" height="27" class="pill" fill="#1d5068"/>
+  <text x="193" y="514" text-anchor="middle" class="text tiny">HTTPS + Bearer JWT</text>
+
+  <!-- Auth service -->
+  <rect x="445" y="190" width="350" height="220" class="card" fill="url(#auth)"/>
+  <text x="475" y="238" class="text card-title">Auth / IoT API</text>
+  <text x="475" y="281" class="text body">JWT Verify: signature • exp • aud</text>
+  <text x="475" y="317" class="text body">RBAC: Viewer / Operator / Admin</text>
+  <text x="475" y="353" class="text body">Topic Guard + Action Allowlist</text>
+  <rect x="475" y="370" width="215" height="27" class="pill" fill="#394d78"/>
+  <text x="582" y="390" text-anchor="middle" class="text tiny">Access 15 min · Refresh rotate</text>
+
+  <!-- Postgres -->
+  <rect x="445" y="455" width="350" height="150" class="card" fill="#182d4a"/>
+  <text x="475" y="499" class="text card-title">PostgreSQL</text>
+  <text x="475" y="535" class="text body">users • roles • refresh token hash</text>
+  <text x="475" y="568" class="text body">devices • permissions • audit logs</text>
+  <text x="475" y="594" class="text tiny muted">Telegram ไม่ใช่ identity หลัก</text>
+
+  <!-- Bridge -->
+  <rect x="875" y="190" width="285" height="220" class="card" fill="#17354a"/>
+  <text x="905" y="238" class="text card-title">Local IoT Bridge</text>
+  <text x="905" y="281" class="text body">HTTPS API / WebSocket</text>
+  <text x="905" y="317" class="text body">Verify user + device scope</text>
+  <text x="905" y="353" class="text body">USB Serial / COM4</text>
+  <rect x="905" y="370" width="165" height="27" class="pill" fill="#1d566b"/>
+  <text x="987" y="390" text-anchor="middle" class="text tiny">No AR in safety path</text>
+
+  <!-- ESP -->
+  <rect x="1235" y="190" width="275" height="365" class="card" fill="url(#core)"/>
+  <text x="1265" y="238" class="text card-title">ESP32-S3</text>
+  <text x="1265" y="276" class="text body">DHT11 / sensor input</text>
+  <line x1="1265" y1="296" x2="1480" y2="296" class="divider"/>
+  <text x="1265" y="335" class="text body" fill="#63e6be">Modeless 16D Core</text>
+  <text x="1265" y="370" class="text small">Query vector → prototype distance</text>
+  <text x="1265" y="400" class="text small">HOT / HUMID / COMFORTABLE</text>
+  <line x1="1265" y1="420" x2="1480" y2="420" class="divider"/>
+  <text x="1265" y="458" class="text body" fill="#63e6be">Safety Guard</text>
+  <text x="1265" y="493" class="text small">raw threshold → Fan / Relay</text>
+  <rect x="1265" y="512" width="180" height="27" class="pill" fill="#1d6659"/>
+  <text x="1355" y="532" text-anchor="middle" class="text tiny">deterministic · local · fast</text>
+
+  <!-- arrows app to auth / bridge -->
+  <path d="M368 300 C395 300 405 270 445 270" class="flow"/>
+  <text x="388" y="250" class="text tiny muted">Login / JWT</text>
+  <path d="M368 442 C590 442 650 365 875 300" class="flow"/>
+  <text x="515" y="420" class="text tiny muted">Authorized IoT request</text>
+  <path d="M620 410 L620 455" class="flow"/>
+  <text x="638" y="439" class="text tiny muted">persist / verify</text>
+  <path d="M795 300 L875 300" class="flow"/>
+  <text x="806" y="280" class="text tiny muted">JWT + scope</text>
+  <path d="M1160 300 L1235 300" class="flow-green"/>
+  <text x="1168" y="280" class="text tiny muted">Device credential</text>
+
+  <!-- Local AR -->
+  <rect x="875" y="455" width="635" height="150" class="card" fill="url(#ar)"/>
+  <text x="905" y="499" class="text card-title">Local AR Explanation Service · RTX 5060 Ti</text>
+  <text x="905" y="538" class="text body">รับ Modeless state แบบ structured เพื่ออธิบาย ไม่ใช่ผู้ควบคุม actuator</text>
+  <text x="905" y="574" class="text body">ทำงาน asynchronous / เมื่อ state เปลี่ยน / เมื่อ confidence ต่ำ</text>
+  <path d="M1060 410 L1060 455" class="flow-purple"/>
+  <text x="1080" y="438" class="text tiny muted">16D snapshot</text>
+
+  <!-- Observability plane -->
+  <rect x="48" y="700" width="1504" height="220" rx="30" fill="#0c1726" stroke="#2b465f" stroke-width="2"/>
+  <text x="76" y="735" class="text tiny muted">OBSERVABILITY / GOVERNANCE PLANE</text>
+
+  <rect x="95" y="770" width="300" height="105" class="card" fill="#17283a"/>
+  <text x="125" y="813" class="text card-title">Audit Log</text>
+  <text x="125" y="850" class="text small">user • device • action • timestamp</text>
+
+  <rect x="480" y="770" width="300" height="105" class="card" fill="#17283a"/>
+  <text x="510" y="813" class="text card-title">InfluxDB</text>
+  <text x="510" y="850" class="text small">sensor / latency / decision metrics</text>
+
+  <rect x="865" y="770" width="300" height="105" class="card" fill="#17283a"/>
+  <text x="895" y="813" class="text card-title">Grafana</text>
+  <text x="895" y="850" class="text small">dashboard / trend / alert</text>
+
+  <rect x="1250" y="770" width="245" height="105" class="card" fill="#17364b"/>
+  <text x="1280" y="813" class="text card-title">Device Pairing</text>
+  <text x="1280" y="850" class="text small">QR / one-time code</text>
+
+  <path d="M1020 605 C890 680 665 720 630 770" class="flow-purple"/>
+  <path d="M1160 605 C1180 680 1030 720 1015 770" class="flow-purple"/>
+  <path d="M1315 555 C1395 650 1385 700 1370 770" class="flow-green"/>
+
+  <!-- legend and principle -->
+  <line x1="85" y1="956" x2="135" y2="956" stroke="#6ed8ff" stroke-width="4" marker-end="url(#arrowBlue)"/>
+  <text x="148" y="963" class="text small muted">request / data flow</text>
+  <line x1="340" y1="956" x2="390" y2="956" stroke="#63e6be" stroke-width="4" marker-end="url(#arrowGreen)"/>
+  <text x="403" y="963" class="text small muted">device / safety flow</text>
+  <line x1="650" y1="956" x2="700" y2="956" stroke="#d39bff" stroke-width="4" stroke-dasharray="12 10" marker-end="url(#arrowPurple)"/>
+  <text x="713" y="963" class="text small muted">async explanation / telemetry</text>
+  <text x="1520" y="963" text-anchor="end" class="text small" fill="#63e6be">Modeless-first · AR-optional</text>
+</svg>

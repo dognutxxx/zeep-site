@@ -1,0 +1,2037 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KATGPT · World-Class 3D Cybernetic Digital Twin & IoT Command Center</title>
+
+<!-- High-Tech Typography -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- Three.js + OrbitControls + Post-Processing Bloom Pipeline -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+<style>
+:root {
+  --neon-cyan: #00f0ff;
+  --neon-cyan-glow: rgba(0, 240, 255, 0.4);
+  --neon-green: #00ff88;
+  --neon-green-glow: rgba(0, 255, 136, 0.4);
+  --neon-amber: #ffb700;
+  --neon-amber-glow: rgba(255, 183, 0, 0.4);
+  --neon-crimson: #ff0055;
+  --neon-crimson-glow: rgba(255, 0, 85, 0.5);
+  --neon-blue: #0099ff;
+  
+  --bg-deep: #02050b;
+  --panel-bg: rgba(5, 12, 24, 0.65);
+  --panel-border: rgba(0, 240, 255, 0.25);
+  
+  --font-display: 'Orbitron', -apple-system, sans-serif;
+  --font-sub: 'Rajdhani', sans-serif;
+  --font-body: 'Chakra Petch', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: #e2f4ff;
+  font-family: var(--font-body);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Background Canvas */
+#webgl-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Vignette & Scanline Overlay */
+.vignette-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 40%, rgba(1, 4, 10, 0.75) 90%),
+              repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0px, rgba(0, 0, 0, 0.12) 1px, transparent 1px, transparent 3px);
+}
+
+/* Master HUD Layer */
+.hud-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.interactive {
+  pointer-events: auto;
+}
+
+/* Sci-Fi Chamfered Glass Panels */
+.sci-card {
+  background: var(--panel-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 240, 255, 0.04);
+  position: relative;
+  clip-path: polygon(
+    0 10px, 10px 0,
+    calc(100% - 10px) 0, 100% 10px,
+    100% calc(100% - 10px), calc(100% - 10px) 100%,
+    10px 100%, 0 calc(100% - 10px)
+  );
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sci-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 15px; right: 15px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+}
+
+.sci-card-corners {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sci-card-corners::before, .sci-card-corners::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-color: var(--neon-cyan);
+}
+.sci-card-corners::before { top: 2px; left: 2px; border-top: 2px solid; border-left: 2px solid; }
+.sci-card-corners::after { bottom: 2px; right: 2px; border-bottom: 2px solid; border-right: 2px solid; }
+
+/* Top Header Bar */
+header.top-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cyber-logo {
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(0, 255, 136, 0.1));
+  border: 1.5px solid var(--neon-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--neon-cyan);
+  box-shadow: 0 0 20px var(--neon-cyan-glow);
+  clip-path: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  animation: logo-glow 3s infinite alternate;
+}
+
+.brand-info h1 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #ffffff 30%, var(--neon-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-version {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border: 1px solid var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(0, 240, 255, 0.12);
+  border-radius: 3px;
+  -webkit-text-fill-color: var(--neon-cyan);
+}
+
+.brand-info .tagline {
+  font-size: 12px;
+  color: #7d9cb3;
+  letter-spacing: 1px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.status-cluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(4, 15, 30, 0.7);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border-radius: 4px;
+  color: #cde4f7;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow: 0 0 10px var(--neon-green);
+  animation: pulse-ring 1.5s infinite;
+}
+
+/* Center 3-Column Layout */
+.viewport-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr 360px;
+  gap: 20px;
+  height: calc(100vh - 165px);
+  margin-top: 14px;
+}
+
+/* Left Column */
+.col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.col-left::-webkit-scrollbar { display: none; }
+
+/* SVG Gauge Cards */
+.gauge-card {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-sub);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: #9cbacf;
+  text-transform: uppercase;
+}
+
+.card-title-row i {
+  color: var(--neon-cyan);
+  margin-right: 6px;
+}
+
+.gauge-display-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gauge-svg-wrap {
+  width: 96px;
+  height: 96px;
+  position: relative;
+}
+
+.gauge-svg-wrap svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.gauge-bg-ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 8;
+}
+
+.gauge-bar-ring {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+}
+
+.gauge-center-num {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.gauge-center-num .val {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+}
+
+.gauge-center-num .unit {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #8da4b8;
+}
+
+.gauge-metrics-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #82a0b7;
+  text-align: right;
+}
+
+.gauge-metrics-detail .highlight {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Modeless Sentinel Card */
+.sentinel-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.stat-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(0, 240, 255, 0.15);
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.stat-box .lbl {
+  font-size: 10px;
+  color: #7b9ab2;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.stat-box .data {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  margin-top: 2px;
+}
+
+/* Hysteresis Stage Visualizer */
+.stage-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.stage-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 3px solid rgba(255, 255, 255, 0.15);
+  font-size: 11.5px;
+  color: #92b0c5;
+  transition: all 0.3s;
+}
+
+.stage-step.active {
+  background: rgba(0, 240, 255, 0.1);
+  border-left-color: var(--neon-cyan);
+  color: #fff;
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+}
+
+.stage-step.critical-active {
+  background: rgba(255, 0, 85, 0.15);
+  border-left-color: var(--neon-crimson);
+  color: #fff;
+  box-shadow: 0 0 15px var(--neon-crimson-glow);
+}
+
+/* Center Viewport Cinematic Controls */
+.col-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.floating-center-controls {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 40px;
+  background: rgba(4, 11, 24, 0.75);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(0,240,255,0.15);
+}
+
+.cam-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  color: #aed1ea;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s;
+}
+
+.cam-btn:hover, .cam-btn.active {
+  background: var(--neon-cyan);
+  color: #020912;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 18px var(--neon-cyan);
+}
+
+.cam-btn i { font-size: 12px; }
+
+/* Right Column: Actuators & Terminal */
+.col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.col-right::-webkit-scrollbar { display: none; }
+
+/* Fan Turbine Cockpit Card */
+.turbine-card {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.turbine-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.turbine-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fan-spinner-icon {
+  font-size: 20px;
+  color: var(--neon-cyan);
+  transition: transform 0.1s linear;
+}
+
+.fan-spinner-icon.spinning {
+  animation: spin-blade 0.4s infinite linear;
+}
+
+.turbine-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.turbine-rpm-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rpm-num {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.rpm-unit {
+  font-size: 11px;
+  color: #7794a8;
+}
+
+/* Aerospace Toggle Switches */
+.switch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.act-btn {
+  padding: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbe3f5;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.act-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.act-btn.btn-on.active {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.35), rgba(0, 255, 136, 0.45));
+  border-color: var(--neon-green);
+  color: #fff;
+  box-shadow: 0 0 20px var(--neon-green-glow);
+}
+
+.act-btn.btn-off.active {
+  background: linear-gradient(135deg, rgba(255, 0, 85, 0.35), rgba(255, 100, 0, 0.25));
+  border-color: var(--neon-crimson);
+  color: #fff;
+  box-shadow: 0 0 20px var(--neon-crimson-glow);
+}
+
+/* Master Command Cockpit */
+.master-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-master {
+  padding: 10px 4px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-master.m-all-on {
+  background: rgba(0, 240, 255, 0.15);
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+}
+.btn-master.m-all-on:hover {
+  background: var(--neon-cyan);
+  color: #020912;
+  box-shadow: 0 0 20px var(--neon-cyan);
+}
+
+.btn-master.m-all-off {
+  background: rgba(255, 0, 85, 0.15);
+  border-color: var(--neon-crimson);
+  color: #ff8ca8;
+}
+.btn-master.m-all-off:hover {
+  background: var(--neon-crimson);
+  color: #fff;
+  box-shadow: 0 0 20px var(--neon-crimson);
+}
+
+.btn-master.m-auto {
+  background: rgba(0, 255, 136, 0.15);
+  border-color: var(--neon-green);
+  color: var(--neon-green);
+}
+.btn-master.m-auto:hover {
+  background: var(--neon-green);
+  color: #02120a;
+  box-shadow: 0 0 20px var(--neon-green);
+}
+
+/* Cybernetic Event Stream Box */
+.terminal-card {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 180px;
+}
+
+.terminal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-sub);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  letter-spacing: 1px;
+}
+
+.terminal-scroll {
+  flex: 1;
+  max-height: 160px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: #9bb7ca;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.term-entry { display: flex; gap: 8px; }
+.term-time { color: #58798f; }
+.t-cyan { color: var(--neon-cyan); }
+.t-green { color: var(--neon-green); }
+.t-amber { color: var(--neon-amber); }
+.t-crimson { color: var(--neon-crimson); }
+
+/* Bottom Telemetry Dock */
+footer.bottom-dock {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #8da4b8;
+}
+
+.dock-items {
+  display: flex;
+  gap: 28px;
+}
+
+.dock-items b {
+  color: #fff;
+}
+
+/* 3D Holographic Reticle Overlay */
+.hologram-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 6px 14px;
+  background: rgba(3, 10, 22, 0.85);
+  border: 1px solid var(--neon-cyan);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  pointer-events: none;
+  box-shadow: 0 0 20px var(--neon-cyan-glow);
+  white-space: nowrap;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.hologram-label::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid var(--neon-cyan);
+}
+
+/* Animations */
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(0, 255, 136, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0); }
+}
+
+@keyframes logo-glow {
+  0% { box-shadow: 0 0 10px var(--neon-cyan-glow); }
+  100% { box-shadow: 0 0 30px var(--neon-cyan); }
+}
+
+@keyframes spin-blade {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<!-- Three.js Post-Processed WebGL Canvas -->
+<canvas id="webgl-canvas"></canvas>
+<div class="vignette-overlay"></div>
+
+<!-- 3D Hologram Callouts Attached to Scene Coordinates -->
+<div id="labels-3d" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;">
+  <div id="holo-fan1" class="hologram-label">TURBINE FAN #1 · STANDBY</div>
+  <div id="holo-fan2" class="hologram-label">TURBINE FAN #2 · STANDBY</div>
+  <div id="holo-esp32" class="hologram-label">ESP32-S3 IoT CORE</div>
+  <div id="holo-relay" class="hologram-label">2-CH OPTOCOUPLER RELAY</div>
+</div>
+
+<!-- Holographic Master HUD -->
+<div class="hud-layer">
+
+  <!-- Top Status Bar -->
+  <header class="top-hud sci-card interactive">
+    <div class="sci-card-corners"></div>
+    <div class="brand-section">
+      <div class="cyber-logo"><i class="fa-solid fa-microchip"></i></div>
+      <div class="brand-info">
+        <h1>KATGPT · CYBERNETIC DIGITAL TWIN <span class="badge-version">v2.4 PRO</span></h1>
+        <div class="tagline">
+          <span><i class="fa-solid fa-server" style="color:var(--neon-cyan);"></i> ESP32-S3 MODELLESS REALTIME TWIN</span>
+          <span>•</span>
+          <span style="color:var(--neon-green);"><i class="fa-solid fa-bolt"></i> DUAL ACTIVE-LOW RELAY MATRIX</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-cluster">
+      <div class="hud-pill">
+        <div class="pulse-dot" id="board-led"></div>
+        <span id="board-text">ESP32-S3: CONNECTED</span>
+      </div>
+      <div class="hud-pill">
+        <i class="fa-brands fa-telegram" style="color:#00c3ff;"></i>
+        <span>@kat_bot123556bot</span>
+      </div>
+      <button class="hud-pill" id="ai-status-pill" onclick="toggleOfflineSim()" title="คลิกเพื่อจำลองโหมด Offline / Online" style="cursor:pointer; background:rgba(255,183,0,0.08);">
+        <i class="fa-solid fa-brain" id="ai-status-icon" style="color:var(--neon-amber);"></i>
+        <span id="ai-status-text">NVIDIA NIM AI: ONLINE</span>
+      </button>
+      <button class="hud-pill" id="sound-btn" onclick="toggleAudio()" style="cursor:pointer; background:rgba(0,240,255,0.08); border-color:var(--neon-cyan);">
+        <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+        <span>FX AUDIO: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 3-Column Cockpit Grid -->
+  <div class="viewport-grid">
+
+    <!-- Left Column: Sensors & Telemetry Gauges -->
+    <div class="col-left interactive">
+
+      <!-- Temperature Gauge Card -->
+      <div class="sci-card gauge-card">
+        <div class="sci-card-corners"></div>
+        <div class="card-title-row">
+          <span><i class="fa-solid fa-temperature-three-quarters"></i> Thermal Sensor</span>
+          <span id="temp-condition-badge" style="color:var(--neon-green);">NORMAL</span>
+        </div>
+        <div class="gauge-display-flex">
+          <div class="gauge-svg-wrap">
+            <svg viewBox="0 0 100 100">
+              <circle class="gauge-bg-ring" cx="50" cy="50" r="40"></circle>
+              <circle class="gauge-bar-ring" id="ring-temp" cx="50" cy="50" r="40" stroke="#00f0ff" stroke-dasharray="251.2" stroke-dashoffset="180"></circle>
+            </svg>
+            <div class="gauge-center-num">
+              <div class="val" id="val-temp">--.-</div>
+              <div class="unit">°CELSIUS</div>
+            </div>
+          </div>
+          <div class="gauge-metrics-detail">
+            <div>Stage 1 Threshold: <span class="highlight">35.0°C</span></div>
+            <div>Stage 2 Threshold: <span class="highlight" style="color:var(--neon-crimson);">40.0°C</span></div>
+            <div>Baseline Reset: <span class="highlight" style="color:var(--neon-green);">&lt; 34.0°C</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Humidity Gauge Card -->
+      <div class="sci-card gauge-card">
+        <div class="sci-card-corners"></div>
+        <div class="card-title-row">
+          <span><i class="fa-solid fa-droplet"></i> Relative Humidity</span>
+          <span style="color:var(--neon-blue);">OPTIMAL</span>
+        </div>
+        <div class="gauge-display-flex">
+          <div class="gauge-svg-wrap">
+            <svg viewBox="0 0 100 100">
+              <circle class="gauge-bg-ring" cx="50" cy="50" r="40"></circle>
+              <circle class="gauge-bar-ring" id="ring-hum" cx="50" cy="50" r="40" stroke="#0099ff" stroke-dasharray="251.2" stroke-dashoffset="120"></circle>
+            </svg>
+            <div class="gauge-center-num">
+              <div class="val" id="val-hum">--</div>
+              <div class="unit">%RH</div>
+            </div>
+          </div>
+          <div class="gauge-metrics-detail">
+            <div>Sensor Type: <span class="highlight">DHT11</span></div>
+            <div>GPIO Pin: <span class="highlight">GPIO 4</span></div>
+            <div>Target Range: <span class="highlight">45 - 65 %</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modeless Anomaly Sentinel -->
+      <div class="sci-card gauge-card">
+        <div class="sci-card-corners"></div>
+        <div class="card-title-row">
+          <span><i class="fa-solid fa-shield-halved"></i> Modeless Anomaly Sentinel</span>
+          <span style="color:var(--neon-cyan);" id="sentinel-badge">ARMED</span>
+        </div>
+        <div class="sentinel-stats-grid">
+          <div class="stat-box">
+            <div class="lbl">Deviation Score</div>
+            <div class="data" id="stat-score">0.000</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Message Reduction</div>
+            <div class="data" style="color:var(--neon-green);" id="stat-reduction">94.2%</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Baseline Median</div>
+            <div class="data" id="stat-median">0.60</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Scale (MAD)</div>
+            <div class="data" id="stat-mad">0.02</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hysteresis Cascade Protocol -->
+      <div class="sci-card gauge-card">
+        <div class="sci-card-corners"></div>
+        <div class="card-title-row">
+          <span><i class="fa-solid fa-code-branch"></i> Cascade Hysteresis Gate</span>
+        </div>
+        <div class="stage-timeline">
+          <div class="stage-step" id="step-norm">
+            <i class="fa-solid fa-check-circle" style="color:var(--neon-green);"></i>
+            <div><b>Baseline Normal (&lt;34°C):</b> All Fans Inactive</div>
+          </div>
+          <div class="stage-step" id="step-s1">
+            <i class="fa-solid fa-fan" style="color:var(--neon-cyan);"></i>
+            <div><b>Stage 1 (&ge;35°C):</b> Fan 1 ON (Relay 1 Active)</div>
+          </div>
+          <div class="stage-step" id="step-s2">
+            <i class="fa-solid fa-triangle-exclamation" style="color:var(--neon-crimson);"></i>
+            <div><b>Stage 2 (&ge;40°C):</b> Fan 1 + Fan 2 Boost ON</div>
+          </div>
+          <div class="stage-step" id="step-dec">
+            <i class="fa-solid fa-arrow-down-long" style="color:var(--neon-amber);"></i>
+            <div><b>De-escalate (&lt;38.5°C):</b> Cut Fan 2 first</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Center Column: Viewport & Cinematic Camera Controls -->
+    <div class="col-center">
+      <div></div>
+      <div class="floating-center-controls interactive">
+        <button class="cam-btn active" id="btn-cam-iso" onclick="switchCamera('iso')">
+          <i class="fa-solid fa-cubes"></i> ISOMETRIC
+        </button>
+        <button class="cam-btn" id="btn-cam-turbines" onclick="switchCamera('turbines')">
+          <i class="fa-solid fa-fan"></i> DUAL TURBINES
+        </button>
+        <button class="cam-btn" id="btn-cam-pcb" onclick="switchCamera('pcb')">
+          <i class="fa-solid fa-microchip"></i> ESP32 CHIP
+        </button>
+        <button class="cam-btn" id="btn-cam-top" onclick="switchCamera('top')">
+          <i class="fa-solid fa-layer-group"></i> TOP MATRIX
+        </button>
+        <button class="cam-btn" id="btn-cam-rot" onclick="toggleRotation()">
+          <i class="fa-solid fa-arrows-spin"></i> ROTATE: ON
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Column: Actuator Controls & Telemetry Feed -->
+    <div class="col-right interactive">
+
+      <!-- Turbine Fan 1 Card -->
+      <div class="sci-card turbine-card">
+        <div class="sci-card-corners"></div>
+        <div class="turbine-header">
+          <div class="turbine-title-wrap">
+            <i class="fa-solid fa-fan fan-spinner-icon" id="icon-fan1"></i>
+            <div>
+              <div class="turbine-title">EXHAUST TURBINE #1</div>
+              <div style="font-size:11px; color:#7d9cb3;">Relay Channel 1 &bull; GPIO 6 (Active-Low)</div>
+            </div>
+          </div>
+          <div class="hud-pill" id="badge-fan1" style="color:var(--neon-cyan); border-color:var(--neon-cyan);">STANDBY</div>
+        </div>
+        <div class="turbine-rpm-box">
+          <span style="font-size:11px; color:#8ba5ba;">CURRENT ROTOR VELOCITY</span>
+          <div>
+            <span class="rpm-num" id="rpm-val-fan1">0</span>
+            <span class="rpm-unit">RPM</span>
+          </div>
+        </div>
+        <div class="switch-grid">
+          <button class="act-btn btn-on" id="btn-f1-on" onclick="triggerControl('fan1', 'on')">
+            <i class="fa-solid fa-bolt"></i> FORCE ON
+          </button>
+          <button class="act-btn btn-off" id="btn-f1-off" onclick="triggerControl('fan1', 'off')">
+            <i class="fa-solid fa-power-off"></i> FORCE OFF
+          </button>
+        </div>
+      </div>
+
+      <!-- Turbine Fan 2 Card -->
+      <div class="sci-card turbine-card">
+        <div class="sci-card-corners"></div>
+        <div class="turbine-header">
+          <div class="turbine-title-wrap">
+            <i class="fa-solid fa-fan fan-spinner-icon" id="icon-fan2" style="color:var(--neon-crimson);"></i>
+            <div>
+              <div class="turbine-title">BOOSTER TURBINE #2</div>
+              <div style="font-size:11px; color:#7d9cb3;">Relay Channel 2 &bull; GPIO 7 (Active-Low)</div>
+            </div>
+          </div>
+          <div class="hud-pill" id="badge-fan2" style="color:var(--neon-crimson); border-color:var(--neon-crimson);">STANDBY</div>
+        </div>
+        <div class="turbine-rpm-box">
+          <span style="font-size:11px; color:#8ba5ba;">CURRENT ROTOR VELOCITY</span>
+          <div>
+            <span class="rpm-num" id="rpm-val-fan2">0</span>
+            <span class="rpm-unit">RPM</span>
+          </div>
+        </div>
+        <div class="switch-grid">
+          <button class="act-btn btn-on" id="btn-f2-on" onclick="triggerControl('fan2', 'on')">
+            <i class="fa-solid fa-bolt"></i> FORCE ON
+          </button>
+          <button class="act-btn btn-off" id="btn-f2-off" onclick="triggerControl('fan2', 'off')">
+            <i class="fa-solid fa-power-off"></i> FORCE OFF
+          </button>
+        </div>
+      </div>
+
+      <!-- Master Override Switchboard -->
+      <div class="sci-card turbine-card">
+        <div class="sci-card-corners"></div>
+        <div class="turbine-header">
+          <span style="font-family:var(--font-display); font-size:12px; font-weight:800; letter-spacing:1px;">
+            <i class="fa-solid fa-sliders" style="color:var(--neon-amber);"></i> MASTER COCKPIT OVERRIDE
+          </span>
+          <span class="badge-version" id="badge-mode-text">AUTO</span>
+        </div>
+        <div class="master-grid" style="grid-template-columns: repeat(5, 1fr);">
+          <button class="btn-master m-all-on" onclick="triggerControl('all', 'on')">
+            <i class="fa-solid fa-forward-fast"></i> ALL ON
+          </button>
+          <button class="btn-master m-all-off" onclick="triggerControl('all', 'off')">
+            <i class="fa-solid fa-hand"></i> ALL OFF
+          </button>
+          <button class="btn-master m-auto" onclick="triggerControl('auto')">
+            <i class="fa-solid fa-robot"></i> AUTO
+          </button>
+          <button class="btn-master" id="btn-safety-toggle" style="border-color:var(--neon-crimson); color:var(--neon-crimson);" onclick="triggerControl('safety')">
+            <i class="fa-solid fa-shield-halved" id="safety-icon"></i> <span id="safety-text">SAFETY: ON</span>
+          </button>
+          <button class="btn-master" style="border-color:var(--neon-cyan); color:var(--neon-cyan);" onclick="triggerControl('reset')">
+            <i class="fa-solid fa-crosshairs"></i> CALIBRATE
+          </button>
+        </div>
+      </div>
+
+      <!-- Neural Telemetry Stream -->
+      <div class="sci-card terminal-card">
+        <div class="sci-card-corners"></div>
+        <div class="terminal-header">
+          <span><i class="fa-solid fa-terminal"></i> EVENT & TELEMETRY STREAM</span>
+          <span style="font-size:9px; color:#607c92;">LOW-LATENCY BUS</span>
+        </div>
+        <div class="terminal-scroll" id="terminal-log">
+          <div class="term-entry"><span class="term-time">[SYS]</span> <span class="t-cyan">3D Cybernetic Twin Subsystem Initialized.</span></div>
+          <div class="term-entry"><span class="term-time">[COM]</span> <span class="t-green">ESP32-S3 Hardware Link Synchronized.</span></div>
+          <div class="term-entry"><span class="term-time">[NIM]</span> <span class="t-amber">NVIDIA Vision-Instruct Ready.</span></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Bottom Hardware Status Dock -->
+  <footer class="bottom-dock sci-card interactive">
+    <div class="sci-card-corners"></div>
+    <div class="dock-items">
+      <div>INFERENCE CYCLE: <b id="stat-inf-us">-- µs</b></div>
+      <div>PEAK LATENCY: <b id="stat-max-inf">-- µs</b></div>
+      <div>TIMING OVERRUNS: <b id="stat-overrun">0</b></div>
+      <div>FREE HEAP: <b id="stat-heap-kb">-- KB</b></div>
+      <div>UPTIME SAMPLES: <b id="stat-sample-count">0</b></div>
+    </div>
+    <div>
+      <span style="color:var(--neon-cyan);"><i class="fa-solid fa-vr-cardboard"></i> META QUEST & VR/AR IMMERSIVE READY</span>
+      <span style="margin:0 8px; opacity:0.4;">|</span>
+      <span>KATGPT MODELLESS SUBSTRATE</span>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ================================================================= -->
+<!-- WORLD-CLASS THREE.JS 3D ENGINE SCRIPT                            -->
+<!-- ================================================================= -->
+<script>
+'use strict';
+
+// -------------------------------------------------------------------
+// Synthesized Audio Engine (Zero Assets, Instant Procedural Audio)
+// -------------------------------------------------------------------
+let audioCtx = null;
+let audioEnabled = true;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+
+function playSound(type) {
+  if (!audioEnabled || !audioCtx) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    
+    if (type === 'click') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1400, now);
+      osc.frequency.exponentialRampToValueAtTime(400, now + 0.04);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    } else if (type === 'relay') {
+      // Snappy mechanical relay click
+      const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.05, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.008));
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 2400;
+      src.connect(filter);
+      filter.connect(audioCtx.destination);
+      src.start(now);
+    } else if (type === 'alarm') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.linearRampToValueAtTime(1200, now + 0.15);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+  } catch (e) {}
+}
+
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  document.getElementById('sound-btn').style.opacity = audioEnabled ? '1' : '0.5';
+  document.getElementById('sound-icon').className = audioEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+  document.getElementById('sound-btn').querySelector('span').textContent = audioEnabled ? 'FX AUDIO: ON' : 'FX AUDIO: OFF';
+  if (audioEnabled) {
+    initAudio();
+    playSound('click');
+  }
+}
+
+// -------------------------------------------------------------------
+// Three.js Post-Processed Digital Twin Scene
+// -------------------------------------------------------------------
+let scene, camera, renderer, composer, controls;
+let fan1Assembly, fan2Assembly;
+let fan1Speed = 0, fan2Speed = 0;
+let fan1Target = 0, fan2Target = 0;
+let autoRotate = true;
+let laserScanPlane;
+let airflowVortex1, airflowVortex2;
+let heatFieldParticles;
+let esp32Pcb, relayModule, dht11Casing;
+
+function init3DEngine() {
+  const canvas = document.getElementById('webgl-canvas');
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x02050b);
+  scene.fog = new THREE.FogExp2(0x02050b, 0.022);
+
+  camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 18, 28);
+
+  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  // Post-Processing Composer with Unreal Bloom
+  const renderScene = new THREE.RenderPass(scene, camera);
+  const bloomPass = new THREE.UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    1.15, // strength
+    0.45, // radius
+    0.2   // threshold
+  );
+
+  composer = new THREE.EffectComposer(renderer);
+  composer.addPass(renderScene);
+  composer.addPass(bloomPass);
+
+  // Orbit Controls
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+  controls.maxPolarAngle = Math.PI / 2 - 0.04;
+  controls.minDistance = 6;
+  controls.maxDistance = 55;
+  controls.target.set(0, 1.8, 0);
+
+  // Lighting Architecture
+  setupLighting();
+
+  // Build Scene Objects
+  createIndustrialPlatform();
+  fan1Assembly = createHeavyDutyTurbine(-6.2, 0, 'FAN 1', 0x00f0ff);
+  fan2Assembly = createHeavyDutyTurbine(6.2, 0, 'FAN 2', 0xff0055);
+  createIoTSubsystems();
+  createLaserDiagnostics();
+  createDynamicVortexParticles();
+
+  window.addEventListener('resize', onResize);
+  document.addEventListener('click', () => initAudio(), { once: true });
+
+  renderLoop();
+}
+
+// -------------------------------------------------------------------
+// Lighting Architecture
+// -------------------------------------------------------------------
+function setupLighting() {
+  const ambient = new THREE.AmbientLight(0x0a1e30, 1.4);
+  scene.add(ambient);
+
+  // Main Key Sunlight
+  const keyLight = new THREE.DirectionalLight(0xdcf0ff, 2.2);
+  keyLight.position.set(16, 26, 18);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 2048;
+  keyLight.shadow.mapSize.height = 2048;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  // Cyber Cyan Rim Light
+  const cyanRim = new THREE.PointLight(0x00f0ff, 2.2, 45);
+  cyanRim.position.set(-14, 12, -10);
+  scene.add(cyanRim);
+
+  // Crimson / Amber Accent Light
+  const crimsonRim = new THREE.PointLight(0xff0055, 1.8, 45);
+  crimsonRim.position.set(14, 10, -12);
+  scene.add(crimsonRim);
+}
+
+// -------------------------------------------------------------------
+// Procedural Textures (No Image Downloads Needed)
+// -------------------------------------------------------------------
+function generatePCBTexture() {
+  const cvs = document.createElement('canvas');
+  cvs.width = 1024;
+  cvs.height = 1024;
+  const ctx = cvs.getContext('2d');
+
+  // Matte Dark Solder Mask
+  ctx.fillStyle = '#05131a';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Gold Traces
+  ctx.strokeStyle = '#c5a059';
+  ctx.lineWidth = 3;
+
+  for (let i = 0; i < 60; i++) {
+    ctx.beginPath();
+    let x = (i * 24) % 1024;
+    let y = (i * 37) % 1024;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 50, y);
+    ctx.lineTo(x + 100, y + 50);
+    ctx.lineTo(x + 200, y + 50);
+    ctx.stroke();
+
+    // Solder pads
+    ctx.fillStyle = '#ffd700';
+    ctx.beginPath();
+    ctx.arc(x + 200, y + 50, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Silk Screen Labels
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = '14px monospace';
+  ctx.fillText('ESP32-S3-WROOM-1 · HIGH SPEED BUS', 80, 100);
+  ctx.fillText('MODELLESS DUAL INFERENCE ENGINE', 80, 130);
+  ctx.fillText('GPIO4: DHT11 · GPIO6: FAN1 · GPIO7: FAN2', 80, 160);
+
+  const texture = new THREE.CanvasTexture(cvs);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  return texture;
+}
+
+function generateFloorHexTexture() {
+  const cvs = document.createElement('canvas');
+  cvs.width = 512;
+  cvs.height = 512;
+  const ctx = cvs.getContext('2d');
+
+  ctx.fillStyle = '#030811';
+  ctx.fillRect(0, 0, 512, 512);
+
+  ctx.strokeStyle = '#00f0ff';
+  ctx.lineWidth = 1.2;
+  ctx.globalAlpha = 0.35;
+
+  const hexRadius = 32;
+  const h = hexRadius * Math.sqrt(3);
+
+  for (let y = 0; y < 512 + h; y += h) {
+    for (let x = 0; x < 512 + hexRadius * 3; x += hexRadius * 3) {
+      drawHex(ctx, x, y, hexRadius);
+      drawHex(ctx, x + hexRadius * 1.5, y + h / 2, hexRadius);
+    }
+  }
+
+  function drawHex(c, cx, cy, r) {
+    c.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i;
+      const px = cx + r * Math.cos(a);
+      const py = cy + r * Math.sin(a);
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.stroke();
+  }
+
+  const texture = new THREE.CanvasTexture(cvs);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(16, 16);
+  return texture;
+}
+
+// -------------------------------------------------------------------
+// 3D Industrial Equipment Builders
+// -------------------------------------------------------------------
+function createIndustrialPlatform() {
+  // Reflective Hex Floor
+  const floorGeo = new THREE.PlaneGeometry(120, 120);
+  const floorMat = new THREE.MeshStandardMaterial({
+    color: 0x020712,
+    roughness: 0.25,
+    metalness: 0.85,
+    map: generateFloorHexTexture()
+  });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Center Cybernetic Pedestal Base
+  const baseGroup = new THREE.Group();
+  baseGroup.position.y = 0.4;
+
+  const cylGeo = new THREE.CylinderGeometry(14, 15, 0.8, 64);
+  const cylMat = new THREE.MeshStandardMaterial({
+    color: 0x07131e,
+    metalness: 0.85,
+    roughness: 0.3
+  });
+  const baseMesh = new THREE.Mesh(cylGeo, cylMat);
+  baseMesh.receiveShadow = true;
+  baseGroup.add(baseMesh);
+
+  // Outer Glowing Power Conduits
+  const conduitRingGeo = new THREE.TorusGeometry(14.1, 0.09, 16, 96);
+  const conduitRingMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+  const conduitRing = new THREE.Mesh(conduitRingGeo, conduitRingMat);
+  conduitRing.rotation.x = Math.PI / 2;
+  conduitRing.position.y = 0.4;
+  baseGroup.add(conduitRing);
+
+  // Inner Concentric Track
+  const innerRingGeo = new THREE.TorusGeometry(9.0, 0.05, 16, 64);
+  const innerRingMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
+  const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
+  innerRing.rotation.x = Math.PI / 2;
+  innerRing.position.y = 0.41;
+  baseGroup.add(innerRing);
+
+  scene.add(baseGroup);
+}
+
+function createHeavyDutyTurbine(x, z, label, accentHex) {
+  const fanGroup = new THREE.Group();
+  fanGroup.position.set(x, 1.4, z);
+
+  // 1. Shroud Outer Cowling (Cylinder with wall thickness)
+  const cowlOuterGeo = new THREE.CylinderGeometry(2.6, 2.6, 1.6, 48, 1, true);
+  const cowlOuterMat = new THREE.MeshStandardMaterial({
+    color: 0x0c1b26,
+    metalness: 0.9,
+    roughness: 0.2,
+    side: THREE.DoubleSide
+  });
+  const cowl = new THREE.Mesh(cowlOuterGeo, cowlOuterMat);
+  cowl.castShadow = true;
+  fanGroup.add(cowl);
+
+  // Beveled Lip Flanges
+  const lipGeo = new THREE.TorusGeometry(2.6, 0.12, 16, 48);
+  const lipMat = new THREE.MeshStandardMaterial({ color: 0x223647, metalness: 0.85, roughness: 0.25 });
+  const topLip = new THREE.Mesh(lipGeo, lipMat);
+  topLip.rotation.x = Math.PI / 2;
+  topLip.position.y = 0.8;
+  fanGroup.add(topLip);
+
+  const btmLip = topLip.clone();
+  btmLip.position.y = -0.8;
+  fanGroup.add(btmLip);
+
+  // 2. High-Intensity Addressable LED Halo
+  const haloGeo = new THREE.TorusGeometry(2.52, 0.06, 16, 64);
+  const haloMat = new THREE.MeshBasicMaterial({ color: accentHex });
+  const halo = new THREE.Mesh(haloGeo, haloMat);
+  halo.rotation.x = Math.PI / 2;
+  halo.position.y = 0.7;
+  fanGroup.add(halo);
+
+  // 3. Structural Stator Blades (Stationary Struts)
+  const statorMat = new THREE.MeshStandardMaterial({ color: 0x09141d, metalness: 0.8 });
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 2;
+    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.25, 2.5), statorMat);
+    strut.position.set(Math.sin(angle) * 1.25, -0.6, Math.cos(angle) * 1.25);
+    strut.rotation.y = angle;
+    fanGroup.add(strut);
+  }
+
+  // 4. Wire Mesh Safety Grille
+  const grilleMat = new THREE.MeshStandardMaterial({ color: 0x253b4c, wireframe: true });
+  const grille = new THREE.Mesh(new THREE.CircleGeometry(2.55, 24), grilleMat);
+  grille.rotation.x = -Math.PI / 2;
+  grille.position.y = 0.82;
+  fanGroup.add(grille);
+
+  // 5. Rotating Rotor Assembly
+  const rotorGroup = new THREE.Group();
+  rotorGroup.position.y = 0.1;
+
+  // Aerodynamic Center Spinner Nose Cone
+  const coneGeo = new THREE.ConeGeometry(0.85, 1.1, 32);
+  const coneMat = new THREE.MeshStandardMaterial({ color: 0x030d15, metalness: 0.95, roughness: 0.15 });
+  const cone = new THREE.Mesh(coneGeo, coneMat);
+  cone.position.y = 0.45;
+  rotorGroup.add(cone);
+
+  // Center Spinner Dot
+  const dotGeo = new THREE.SphereGeometry(0.14, 16, 16);
+  const dotMat = new THREE.MeshBasicMaterial({ color: accentHex });
+  const dot = new THREE.Mesh(dotGeo, dotMat);
+  dot.position.y = 0.95;
+  rotorGroup.add(dot);
+
+  // 9 Twisted High-Velocity Airfoil Blades
+  const bladeMat = new THREE.MeshStandardMaterial({
+    color: 0x162a3b,
+    metalness: 0.85,
+    roughness: 0.2
+  });
+
+  for (let i = 0; i < 9; i++) {
+    const angle = (i / 9) * Math.PI * 2;
+    const bladeGeo = new THREE.BoxGeometry(0.48, 0.04, 1.45);
+    const blade = new THREE.Mesh(bladeGeo, bladeMat);
+    blade.position.set(Math.sin(angle) * 1.35, 0.1, Math.cos(angle) * 1.35);
+    blade.rotation.y = angle + 0.35;
+    blade.rotation.z = 0.32; // aerodynamic angle of attack
+    blade.castShadow = true;
+    rotorGroup.add(blade);
+  }
+
+  fanGroup.add(rotorGroup);
+
+  // 6. Heavy Industrial Mounting Pedestal Brackets
+  const bracketMat = new THREE.MeshStandardMaterial({ color: 0x08131c, metalness: 0.9 });
+  const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.5, 5.6), bracketMat);
+  b1.position.y = -0.7;
+  fanGroup.add(b1);
+
+  scene.add(fanGroup);
+  return {
+    group: fanGroup,
+    rotor: rotorGroup,
+    halo: halo,
+    haloMat: haloMat,
+    spinnerDot: dot,
+    accent: accentHex
+  };
+}
+
+function createIoTSubsystems() {
+  // -------------------------------------------------------------
+  // ESP32-S3 IoT Brain Assembly (Rear Center)
+  // -------------------------------------------------------------
+  const espGroup = new THREE.Group();
+  espGroup.position.set(0, 1.1, -4.6);
+
+  // High-Detail PCB Board
+  const pcbGeo = new THREE.BoxGeometry(4.0, 0.16, 6.4);
+  const pcbMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: generatePCBTexture(),
+    roughness: 0.35,
+    metalness: 0.4
+  });
+  const pcb = new THREE.Mesh(pcbGeo, pcbMat);
+  pcb.castShadow = true;
+  espGroup.add(pcb);
+
+  // ESP32-S3 WROOM Metal Can Shield
+  const canGeo = new THREE.BoxGeometry(2.6, 0.35, 2.8);
+  const canMat = new THREE.MeshStandardMaterial({ color: 0xd8e6f3, metalness: 0.98, roughness: 0.12 });
+  const can = new THREE.Mesh(canGeo, canMat);
+  can.position.set(0, 0.24, 0.8);
+  espGroup.add(can);
+
+  // USB-C Connector
+  const usbGeo = new THREE.BoxGeometry(1.3, 0.4, 1.0);
+  const usbMat = new THREE.MeshStandardMaterial({ color: 0x8898a8, metalness: 0.95 });
+  const usb = new THREE.Mesh(usbGeo, usbMat);
+  usb.position.set(0, 0.22, -3.0);
+  espGroup.add(usb);
+
+  // Blinking Activity LEDs
+  const ledGeo = new THREE.SphereGeometry(0.08, 12, 12);
+  const pwrLed = new THREE.Mesh(ledGeo, new THREE.MeshBasicMaterial({ color: 0xff0055 }));
+  pwrLed.position.set(-1.4, 0.18, 2.4);
+  espGroup.add(pwrLed);
+
+  const actLed = new THREE.Mesh(ledGeo, new THREE.MeshBasicMaterial({ color: 0x00ff88 }));
+  actLed.position.set(-1.1, 0.18, 2.4);
+  espGroup.add(actLed);
+
+  scene.add(espGroup);
+  esp32Pcb = espGroup;
+
+  // -------------------------------------------------------------
+  // 2-Channel Relay Module (Front Center)
+  // -------------------------------------------------------------
+  const relayGroup = new THREE.Group();
+  relayGroup.position.set(0, 1.1, 3.6);
+
+  const rPcb = new THREE.Mesh(
+    new THREE.BoxGeometry(5.2, 0.15, 4.0),
+    new THREE.MeshStandardMaterial({ color: 0x051a2e, roughness: 0.4 })
+  );
+  relayGroup.add(rPcb);
+
+  // Songle High-Gloss Blue Relays
+  const songleMat = new THREE.MeshStandardMaterial({
+    color: 0x0077cc,
+    metalness: 0.3,
+    roughness: 0.15
+  });
+
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.5, 1.8), songleMat);
+  r1.position.set(-1.3, 0.8, -0.4);
+  r1.castShadow = true;
+  relayGroup.add(r1);
+
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.5, 1.8), songleMat);
+  r2.position.set(1.3, 0.8, -0.4);
+  r2.castShadow = true;
+  relayGroup.add(r2);
+
+  // Terminal Screw Blocks
+  const termMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
+  const t1 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 0.9), termMat);
+  t1.position.set(-1.3, 0.55, 1.3);
+  relayGroup.add(t1);
+
+  const t2 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 0.9), termMat);
+  t2.position.set(1.3, 0.55, 1.3);
+  relayGroup.add(t2);
+
+  scene.add(relayGroup);
+  relayModule = relayGroup;
+
+  // -------------------------------------------------------------
+  // DHT11 Sensor Module (Center Heart)
+  // -------------------------------------------------------------
+  const dhtGroup = new THREE.Group();
+  dhtGroup.position.set(0, 1.3, -0.6);
+
+  const dhtBody = new THREE.Mesh(
+    new THREE.BoxGeometry(1.6, 2.2, 0.8),
+    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
+  );
+  dhtGroup.add(dhtBody);
+
+  const grilleVents = new THREE.Mesh(
+    new THREE.BoxGeometry(1.2, 1.4, 0.86),
+    new THREE.MeshStandardMaterial({ color: 0x014f86, wireframe: true })
+  );
+  dhtGroup.add(grilleVents);
+
+  scene.add(dhtGroup);
+  dht11Casing = dhtGroup;
+}
+
+// -------------------------------------------------------------------
+// Laser Sweep Diagnostics & Volumetric Scanner
+// -------------------------------------------------------------------
+function createLaserDiagnostics() {
+  const planeGeo = new THREE.PlaneGeometry(16, 0.1);
+  const planeMat = new THREE.MeshBasicMaterial({
+    color: 0x00f0ff,
+    transparent: true,
+    opacity: 0.6,
+    side: THREE.DoubleSide
+  });
+  laserScanPlane = new THREE.Mesh(planeGeo, planeMat);
+  laserScanPlane.rotation.x = Math.PI / 2;
+  laserScanPlane.position.set(0, 1.4, -7);
+  scene.add(laserScanPlane);
+}
+
+// -------------------------------------------------------------------
+// Realtime Airflow Vortex Physics Particles
+// -------------------------------------------------------------------
+function createDynamicVortexParticles() {
+  const count = 1800;
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  const velocities = [];
+
+  for (let i = 0; i < count; i++) {
+    const isFan1 = i % 2 === 0;
+    const cx = isFan1 ? -6.2 : 6.2;
+    const r = Math.random() * 2.4;
+    const theta = Math.random() * Math.PI * 2;
+
+    positions[i * 3] = cx + Math.cos(theta) * r;
+    positions[i * 3 + 1] = 1.2 + (Math.random() - 0.5) * 0.5;
+    positions[i * 3 + 2] = Math.sin(theta) * r;
+
+    velocities.push({
+      cx: cx,
+      theta: theta,
+      r: r,
+      y: positions[i * 3 + 1],
+      vy: 0.05 + Math.random() * 0.1,
+      rotSpeed: 0.04 + Math.random() * 0.04,
+      isFan1: isFan1,
+      maxH: 7.5 + Math.random() * 6.5
+    });
+  }
+
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+  const mat = new THREE.PointsMaterial({
+    color: 0x00f0ff,
+    size: 0.2,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending
+  });
+
+  const pSystem = new THREE.Points(geo, mat);
+  scene.add(pSystem);
+
+  airflowVortex1 = { system: pSystem, data: velocities };
+}
+
+// -------------------------------------------------------------------
+// 3D Screen Space Holographic Reticle Projection
+// -------------------------------------------------------------------
+const tempVec = new THREE.Vector3();
+function updateHologramTags() {
+  function project(obj, id, dy = 3.0) {
+    if (!obj) return;
+    obj.getWorldPosition(tempVec);
+    tempVec.y += dy;
+    tempVec.project(camera);
+
+    const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-(tempVec.y * 0.5) + 0.5) * window.innerHeight;
+
+    const el = document.getElementById(id);
+    if (el) {
+      if (tempVec.z < 1) {
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.opacity = '1';
+      } else {
+        el.style.opacity = '0';
+      }
+    }
+  }
+
+  project(fan1Assembly.group, 'holo-fan1', 3.2);
+  project(fan2Assembly.group, 'holo-fan2', 3.2);
+  project(esp32Pcb, 'holo-esp32', 2.0);
+  project(relayModule, 'holo-relay', 1.8);
+}
+
+// -------------------------------------------------------------------
+// Camera Direction
+// -------------------------------------------------------------------
+function switchCamera(mode) {
+  document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById(`btn-cam-${mode}`);
+  if (btn) btn.classList.add('active');
+
+  playSound('click');
+
+  if (mode === 'iso') {
+    smoothMoveCamera(0, 18, 28, 0, 1.8, 0);
+  } else if (mode === 'turbines') {
+    smoothMoveCamera(0, 7.5, 14.5, 0, 1.6, 0);
+  } else if (mode === 'pcb') {
+    smoothMoveCamera(0, 5.5, -1.5, 0, 1.2, -4.6);
+  } else if (mode === 'top') {
+    smoothMoveCamera(0, 34, 0.1, 0, 0, 0);
+  }
+}
+
+function smoothMoveCamera(px, py, pz, tx, ty, tz) {
+  controls.target.set(tx, ty, tz);
+  camera.position.set(px, py, pz);
+  controls.update();
+}
+
+function toggleRotation() {
+  autoRotate = !autoRotate;
+  document.getElementById('btn-cam-rot').classList.toggle('active', autoRotate);
+  document.getElementById('btn-cam-rot').innerHTML = `<i class="fa-solid fa-arrows-spin"></i> ROTATE: ${autoRotate ? 'ON' : 'OFF'}`;
+  playSound('click');
+}
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+}
+
+// -------------------------------------------------------------------
+// Render Loop
+// -------------------------------------------------------------------
+let laserZ = -7;
+let laserDir = 1;
+
+function renderLoop() {
+  requestAnimationFrame(renderLoop);
+
+  // Smooth Acceleration of Turbines
+  fan1Speed += (fan1Target - fan1Speed) * 0.08;
+  fan2Speed += (fan2Target - fan2Speed) * 0.08;
+
+  if (fan1Assembly && fan1Assembly.rotor) {
+    fan1Assembly.rotor.rotation.y += fan1Speed;
+  }
+  if (fan2Assembly && fan2Assembly.rotor) {
+    fan2Assembly.rotor.rotation.y += fan2Speed;
+  }
+
+  // Laser Scanner Oscillations
+  if (laserScanPlane) {
+    laserZ += 0.08 * laserDir;
+    if (laserZ > 7) laserDir = -1;
+    if (laserZ < -7) laserDir = 1;
+    laserScanPlane.position.z = laserZ;
+  }
+
+  // Airflow Vortex Particle Physics
+  if (airflowVortex1) {
+    const pos = airflowVortex1.system.geometry.attributes.position.array;
+    const vels = airflowVortex1.data;
+
+    for (let i = 0; i < vels.length; i++) {
+      const p = vels[i];
+      const activeSpeed = p.isFan1 ? fan1Speed : fan2Speed;
+
+      if (activeSpeed > 0.015) {
+        p.theta += p.rotSpeed * (activeSpeed * 6.0);
+        p.y += p.vy * (activeSpeed * 6.5);
+
+        // Expand radius as it rises
+        const curR = p.r * (1.0 + (p.y / p.maxH) * 0.8);
+        pos[i * 3] = p.cx + Math.cos(p.theta) * curR;
+        pos[i * 3 + 1] = p.y;
+        pos[i * 3 + 2] = Math.sin(p.theta) * curR;
+
+        if (p.y > p.maxH) {
+          p.y = 1.2;
+        }
+      } else {
+        if (p.y > 1.2) p.y -= 0.03;
+        pos[i * 3 + 1] = p.y;
+      }
+    }
+    airflowVortex1.system.geometry.attributes.position.needsUpdate = true;
+  }
+
+  // Camera Orbit
+  if (autoRotate) {
+    scene.rotation.y += 0.0018;
+  }
+
+  controls.update();
+  composer.render();
+  updateHologramTags();
+}
+
+// -------------------------------------------------------------------
+// Realtime Data Synchronizer & Telemetry Pipeline
+// -------------------------------------------------------------------
+let prevFan1 = false, prevFan2 = false;
+
+async function fetchTelemetry() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    syncUI(data);
+  } catch (err) {
+    document.getElementById('board-text').textContent = 'ESP32-S3: RECONNECTING...';
+    document.getElementById('board-led').style.background = 'var(--neon-crimson)';
+  }
+}
+
+function syncUI(s) {
+  document.getElementById('board-text').textContent = s.on_device ? 'ESP32-S3: LINKED' : 'HOST SIMULATOR';
+  document.getElementById('board-led').style.background = 'var(--neon-green)';
+
+  // AI Sentinel Status Indicator (Online vs Local Offline Mode)
+  const aiPill = document.getElementById('ai-status-pill');
+  const aiIcon = document.getElementById('ai-status-icon');
+  const aiText = document.getElementById('ai-status-text');
+  if (s.nvidia_online === false) {
+    if (aiText) aiText.textContent = 'AI: OFFLINE (FALLBACK)';
+    if (aiIcon) {
+      aiIcon.className = 'fa-solid fa-triangle-exclamation';
+      aiIcon.style.color = 'var(--neon-crimson)';
+    }
+    if (aiPill) aiPill.style.borderColor = 'var(--neon-crimson)';
+  } else {
+    if (aiText) aiText.textContent = 'NVIDIA NIM AI: ONLINE';
+    if (aiIcon) {
+      aiIcon.className = 'fa-solid fa-brain';
+      aiIcon.style.color = 'var(--neon-amber)';
+    }
+    if (aiPill) aiPill.style.borderColor = 'rgba(0, 240, 255, 0.25)';
+  }
+
+  const sensor = s.sensor || {};
+  const t = sensor.temperature_c;
+  const h = sensor.humidity_percent;
+
+  // Temperature Radial SVG Fill
+  if (t !== undefined && t !== null) {
+    document.getElementById('val-temp').textContent = Number(t).toFixed(1);
+    const tempOffset = 251.2 - ((Math.min(50, Math.max(20, t)) - 20) / (50 - 20)) * 251.2;
+    const ring = document.getElementById('ring-temp');
+    ring.style.strokeDashoffset = tempOffset;
+
+    const badge = document.getElementById('temp-condition-badge');
+    const stepNorm = document.getElementById('step-norm');
+    const stepS1 = document.getElementById('step-s1');
+    const stepS2 = document.getElementById('step-s2');
+    const stepDec = document.getElementById('step-dec');
+
+    stepNorm.className = 'stage-step';
+    stepS1.className = 'stage-step';
+    stepS2.className = 'stage-step';
+    stepDec.className = 'stage-step';
+
+    if (t >= 40.0) {
+      badge.textContent = 'CRITICAL (≥40°C)';
+      badge.style.color = 'var(--neon-crimson)';
+      ring.setAttribute('stroke', '#ff0055');
+      stepS2.className = 'stage-step critical-active';
+    } else if (t >= 35.0) {
+      badge.textContent = 'STAGE 1 (≥35°C)';
+      badge.style.color = 'var(--neon-amber)';
+      ring.setAttribute('stroke', '#ffb700');
+      stepS1.className = 'stage-step active';
+    } else {
+      badge.textContent = 'NORMAL (<35°C)';
+      badge.style.color = 'var(--neon-green)';
+      ring.setAttribute('stroke', '#00f0ff');
+      stepNorm.className = 'stage-step active';
+    }
+  }
+
+  // Humidity Radial SVG Fill
+  if (h !== undefined && h !== null) {
+    document.getElementById('val-hum').textContent = Number(h).toFixed(0);
+    const humOffset = 251.2 - (Math.min(100, Math.max(0, h)) / 100) * 251.2;
+    document.getElementById('ring-hum').style.strokeDashoffset = humOffset;
+  }
+
+  // Anomaly Sentinel
+  if (s.anomaly) {
+    document.getElementById('stat-score').textContent = Number(s.anomaly.score || 0).toFixed(3);
+    document.getElementById('stat-median').textContent = Number(s.anomaly.center || 0).toFixed(2);
+    document.getElementById('stat-mad').textContent = Number(s.anomaly.scale || 0).toFixed(3);
+  }
+
+  // Actuators
+  const f1 = !!s.fan1;
+  const f2 = !!s.fan2;
+
+  fan1Target = f1 ? 0.38 : 0.0;
+  fan2Target = f2 ? 0.48 : 0.0;
+
+  // Fan 1 State UI
+  const b1 = document.getElementById('badge-fan1');
+  const btnF1On = document.getElementById('btn-f1-on');
+  const btnF1Off = document.getElementById('btn-f1-off');
+  const holo1 = document.getElementById('holo-fan1');
+  const icon1 = document.getElementById('icon-fan1');
+
+  b1.textContent = f1 ? 'ACTIVE (ON)' : 'STANDBY (OFF)';
+  b1.style.color = f1 ? 'var(--neon-green)' : 'var(--neon-cyan)';
+  b1.style.borderColor = f1 ? 'var(--neon-green)' : 'var(--neon-cyan)';
+  btnF1On.classList.toggle('active', f1);
+  btnF1Off.classList.toggle('active', !f1);
+  holo1.textContent = f1 ? 'EXHAUST TURBINE #1 [ACTIVE]' : 'EXHAUST TURBINE #1 [STANDBY]';
+  holo1.style.borderColor = f1 ? 'var(--neon-green)' : 'var(--neon-cyan)';
+  icon1.classList.toggle('spinning', f1);
+  document.getElementById('rpm-val-fan1').textContent = f1 ? '2400' : '0';
+
+  // Fan 2 State UI
+  const b2 = document.getElementById('badge-fan2');
+  const btnF2On = document.getElementById('btn-f2-on');
+  const btnF2Off = document.getElementById('btn-f2-off');
+  const holo2 = document.getElementById('holo-fan2');
+  const icon2 = document.getElementById('icon-fan2');
+
+  b2.textContent = f2 ? 'ACTIVE (ON)' : 'STANDBY (OFF)';
+  b2.style.color = f2 ? 'var(--neon-green)' : 'var(--neon-crimson)';
+  b2.style.borderColor = f2 ? 'var(--neon-green)' : 'var(--neon-crimson)';
+  btnF2On.classList.toggle('active', f2);
+  btnF2Off.classList.toggle('active', !f2);
+  holo2.textContent = f2 ? 'BOOSTER TURBINE #2 [ACTIVE]' : 'BOOSTER TURBINE #2 [STANDBY]';
+  holo2.style.borderColor = f2 ? 'var(--neon-green)' : 'var(--neon-crimson)';
+  icon2.classList.toggle('spinning', f2);
+  document.getElementById('rpm-val-fan2').textContent = f2 ? '2800' : '0';
+
+  // Sound and log on state transition
+  if (f1 !== prevFan1) {
+    playSound('relay');
+    logTerminal(`Relay 1 Switched -> ${f1 ? 'CLOSED (ON)' : 'OPEN (OFF)'}`, f1 ? 't-green' : 't-amber');
+    prevFan1 = f1;
+  }
+  if (f2 !== prevFan2) {
+    playSound('relay');
+    logTerminal(`Relay 2 Switched -> ${f2 ? 'CLOSED (ON)' : 'OPEN (OFF)'}`, f2 ? 't-green' : 't-amber');
+    prevFan2 = f2;
+  }
+
+  // Safety Lock Indicator
+  const safetyBtn = document.getElementById('btn-safety-toggle');
+  const safetyIcon = document.getElementById('safety-icon');
+  const safetyText = document.getElementById('safety-text');
+  if (safetyBtn && s.safety_lock_enabled !== undefined) {
+    if (s.safety_lock_enabled) {
+      safetyBtn.style.borderColor = 'var(--neon-green)';
+      safetyBtn.style.color = 'var(--neon-green)';
+      if (safetyIcon) safetyIcon.className = 'fa-solid fa-shield-halved';
+      if (safetyText) safetyText.textContent = 'SAFETY: ON';
+    } else {
+      safetyBtn.style.borderColor = 'var(--neon-crimson)';
+      safetyBtn.style.color = 'var(--neon-crimson)';
+      if (safetyIcon) safetyIcon.className = 'fa-solid fa-triangle-exclamation';
+      if (safetyText) safetyText.textContent = 'SAFETY: BYPASS';
+    }
+  }
+
+  // Footer Stats
+  document.getElementById('stat-inf-us').textContent = `${s.last_inference_us || 0} µs`;
+  document.getElementById('stat-max-inf').textContent = `${s.max_inference_us || 0} µs`;
+  document.getElementById('stat-overrun').textContent = `${s.overruns || 0}`;
+  document.getElementById('stat-heap-kb').textContent = `${Math.round((s.heap_free || 0) / 1024)} KB`;
+  document.getElementById('stat-sample-count').textContent = `${s.samples || 0}`;
+}
+
+function logTerminal(msg, colorClass = '') {
+  const box = document.getElementById('terminal-log');
+  const now = new Date().toTimeString().split(' ')[0];
+  const item = document.createElement('div');
+  item.className = 'term-entry';
+  item.innerHTML = `<span class="term-time">[${now}]</span> <span class="${colorClass}">${msg}</span>`;
+  box.appendChild(item);
+  box.scrollTop = box.scrollHeight;
+}
+
+// -------------------------------------------------------------------
+// Command Dispatcher
+// -------------------------------------------------------------------
+async function triggerControl(target, val = '') {
+  playSound('click');
+  try {
+    let url = '';
+    if (target === 'fan1') {
+      url = `/api/control?op=fan1&value=${val}`;
+    } else if (target === 'fan2') {
+      url = `/api/control?op=fan2&value=${val}`;
+    } else if (target === 'all') {
+      await fetch(`/api/control?op=fan1&value=${val}`, { method: 'POST' });
+      url = `/api/control?op=fan2&value=${val}`;
+    } else if (target === 'auto') {
+      url = `/api/control?op=auto`;
+      document.getElementById('badge-mode-text').textContent = 'AUTO';
+    } else if (target === 'reset') {
+      url = `/api/control?op=reset`;
+      logTerminal(`[CALIBRATION] สั่งเริ่มเก็บ Baseline ใหม่ (10 samples)...`, 't-cyan');
+    } else if (target === 'safety') {
+      url = `/api/control?op=safety`;
+      logTerminal(`[SAFETY] สลับโหมดป้องกันความปลอดภัย (Toggle Safety Override)...`, 't-amber');
+    }
+
+    logTerminal(`Sending Instruction [${target} &bull; ${val || 'auto'}]...`);
+    const resp = await fetch(url, { method: 'POST' });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    logTerminal(`Command Acknowledged by ESP32 Relay Driver!`, 't-green');
+    fetchTelemetry();
+  } catch (err) {
+    logTerminal(`Command Error: ${err.message}`, 't-crimson');
+  }
+}
+
+let isSimOffline = false;
+async function toggleOfflineSim() {
+  playSound('click');
+  isSimOffline = !isSimOffline;
+  try {
+    const resp = await fetch(`/api/control?op=simulate_offline&value=${isSimOffline ? 'on' : 'off'}`, { method: 'POST' });
+    if (resp.ok) {
+      logTerminal(
+        isSimOffline 
+          ? `[SIMULATION] สลับเป็นโหมดจำลอง OFFLINE (API Unreachable)` 
+          : `[SIMULATION] สลับกลับสู่โหมด ONLINE ปกติ`, 
+        isSimOffline ? 't-crimson' : 't-cyan'
+      );
+      fetchTelemetry();
+    }
+  } catch (e) {
+    logTerminal(`Simulation Toggle Error: ${e.message}`, 't-crimson');
+  }
+}
+
+// Startup
+window.onload = () => {
+  init3DEngine();
+  fetchTelemetry();
+  setInterval(fetchTelemetry, 600);
+};
+</script>
+
+</body>
+</html>

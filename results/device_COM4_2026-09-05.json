@@ -1,0 +1,49 @@
+{
+  "recorded_at": "2026-09-05",
+  "runtime": {
+    "board": "ESP32-S3 QFN56 rev 0.2",
+    "flash_bytes": 16777216,
+    "psram_bytes": 8388608,
+    "firmware": "MicroPython v1.27.0 ESP32_GENERIC_S3-SPIRAM_OCT",
+    "firmware_sha256": "F5C3E76E4AD4F9829EBDB22169C204122A7243D8C890A1A25A4A5E22EC050336"
+  },
+  "device_check": {
+    "assertions": "passed",
+    "updates": 2000,
+    "update_p99_us": 692,
+    "tail_support": 21,
+    "update_max_us": 5140,
+    "one_capture_classify_us": 5262,
+    "one_capture_label": "double",
+    "heap_before_bytes": 8303376,
+    "heap_after_bytes": 8158880,
+    "scope": "Lab.step with generated input; excludes sensor I/O, active capture, HTTP, Wi-Fi, UI, and energy"
+  },
+  "access_point": {
+    "active": true,
+    "ssid": "Modelless-Lab",
+    "address": "192.168.4.1",
+    "browser_interaction_verified": false
+  },
+  "dht11": {
+    "pin": 4,
+    "sample_ms": 2000,
+    "temperature_c": 31,
+    "humidity_percent": 66,
+    "baseline_samples": 10,
+    "scope": "single live API observation; not a sensor-accuracy or calibration claim"
+  },
+  "deployed_sha256": {
+    "core.py": "28990dcabf533fd265cfd7b4484b9a1b3d104290c25ff5ae7da4b4004951106e",
+    "scenarios.py": "40d1eb5adfc8b41c8486d226439fa71c587e746bc577b916a9d3fc69c2f50ac0",
+    "lab.py": "f044328a7f3178822d29f60f356296372f872bc5666f281f239febed715f5c22",
+    "config.py": "0e71777cd40a115d82bbb6673ce45ede6606635ee9413fd652ab363e01428360",
+    "index.html": "ac2d31467107ddf52312fb9afba67010d2b442931ddec673ad884e9e3a7ca2d9",
+    "main.py": "aaa7a32623f022ac57eb5f5acd8d64bf7a557319dab9d14c254079f5bd9fbc38"
+  },
+  "remaining": [
+    "Verify the dashboard from a phone and exercise all three experiments",
+    "Verify ADC pin and normalization if an external sensor is used",
+    "Run a 30-minute full-dashboard soak before reporting sustained behavior"
+  ]
+}
